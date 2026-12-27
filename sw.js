@@ -1,7 +1,7 @@
 /* Can't Let Go 연습장 — 오프라인용 서비스 워커
-   앱 셸과 악보 PNG를 모두 캐시해서 피아노 옆에서 인터넷 없이도 열리게 합니다.
-   파일을 고쳤을 때는 아래 CACHE 이름의 버전(v1 → v2)을 올려 주세요. */
-var CACHE = 'clg-piano-v1';
+   앱 셸과 계이름 악보 PNG를 모두 캐시해서 피아노 옆에서 인터넷 없이도 열리게 합니다.
+   파일을 고쳤을 때는 아래 CACHE 이름의 버전(v2 → v3)을 올려 주세요. */
+var CACHE = 'clg-piano-v2';
 var ASSETS = [
   './',
   './index.html',
@@ -9,22 +9,8 @@ var ASSETS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
-  './sheets/p1_m01-05.png',
-  './sheets/p1_m06-10.png',
-  './sheets/p1_m11-15.png',
-  './sheets/p1_m16.png',
-  './sheets/p1_m17.png',
-  './sheets/p1_m18-20.png',
-  './sheets/p1_m21-25.png',
-  './sheets/p1_m26-30.png',
-  './sheets/p2_m31-33.png',
-  './sheets/p2_m34-35.png',
-  './sheets/p2_m36-40.png',
-  './sheets/p2_m41-45.png',
-  './sheets/p2_m46-49.png',
-  './sheets/p2_m50.png',
-  './sheets/p2_m51-54.png',
-  './sheets/p2_m55-58.png'
+  './sheets/sheet_p1.png',
+  './sheets/sheet_p2.png'
 ];
 
 self.addEventListener('install', function(e){

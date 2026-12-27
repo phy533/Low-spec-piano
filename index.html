@@ -4,1155 +4,628 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a1017">
-<meta name="description" content="Geometry Dash – Can’t Let Go (DJVI) 피아노 연습 웹앱: 구간별 원본 악보, 메트로놈, 미니 피아노 건반, 연습 기록.">
-<title>Can't Let Go 연습장</title>
+<meta name="description" content="Geometry Dash – Can't Let Go (DJVI) 계이름 악보. 연주 시작을 누르고 피아노를 치면 마이크가 듣고 맞을 때 다음 음으로 넘어가요.">
+<title>Can't Let Go</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <style>
-/* 세 가지 물리적 은유:
-   1) 야간 연습실의 검은 업라이트 피아노 — 광택 흑단 나무결, 아이보리 건반, 황동 페달
-   2) 지메 네온 스테이지 아케이드 캐비닛 — 감청 바탕에 시안·에메랄드 발광
-   3) 공연 직전 야간 무대의 분체도장 강철 뮤직 스탠드 — 차콜 스틸 받침, 아이보리 악보 종이, 시안 박자등
-   고른 것: (3) 강철 뮤직 스탠드. 바탕은 차콜 스틸(#0c141d→#080d13)이고,
-   아이보리 악보(#f9f6ec)가 스탠드 턱에 기대어 서며, 박자등·파♯ 건반만 시안·에메랄드로 빛난다. */
 :root{
   --bg0:#0a1017; --bg1:#121b26;
-  --panel:#151f2c; --panel-lo:#101924;
-  --line:rgba(142,180,216,.17); --line2:rgba(142,180,216,.32);
-  --text:#eaf1f8; --muted:#a3b5c8; --dim:#8699ad;
-  --paper:#f9f6ec; --ink:#111820;
-  --cyan:#4ce6ff; --cyan-ink:#032530;
-  --emerald:#3ee39b; --emerald-ink:#04261a;
-  --amber:#ffcf6b; --coral:#ff8276;
-  --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-  --sans:"Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
-  --display:"Do Hyeon", "Black Han Sans", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --text:#eaf1f8; --muted:#9fb2c6; --dim:#7f93a8;
+  --paper:#fbf8ef; --ink:#11171f;
+  --cyan:#4ce6ff; --cyan-soft:rgba(76,230,255,.16);
+  --green:#3ee39b;
+  --line:rgba(142,180,216,.18);
+  --sans:-apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", "Segoe UI", sans-serif;
+  --mono:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
 *{box-sizing:border-box}
-html{background:#080d13; -webkit-text-size-adjust:100%;}
-html.lock, html.lock body{overflow:hidden;}
+html,body{height:100%}
+html{background:#080d13; -webkit-text-size-adjust:100%}
 body{
-  margin:0; min-height:100vh; min-height:100svh; color:var(--text);
-  font-family:var(--sans); font-size:15px; line-height:1.45;
+  margin:0; color:var(--text); font-family:var(--sans); font-size:15px; line-height:1.4;
   background:
-    radial-gradient(120% 52% at 50% -8%, rgba(76,230,255,.11), transparent 62%),
-    radial-gradient(70% 40% at 96% 4%, rgba(62,227,155,.09), transparent 66%),
+    radial-gradient(120% 50% at 50% -8%, rgba(76,230,255,.10), transparent 62%),
     linear-gradient(180deg,#0c141d 0%, #0a1017 48%, #080d13 100%);
-  background-attachment:fixed;
-  -webkit-tap-highlight-color:transparent;
-  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent; overflow:hidden;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
 }
-button{font:inherit; color:inherit; touch-action:manipulation;}
-button:focus-visible, input:focus-visible, a:focus-visible, .strip:focus-visible{outline:2px solid var(--cyan); outline-offset:2px;}
-h1,h2{margin:0; font-family:var(--display); font-weight:400; letter-spacing:.3px;}
+button{font:inherit; color:inherit; touch-action:manipulation; cursor:pointer}
+button:focus-visible{outline:2px solid var(--cyan); outline-offset:2px}
 
-.app{max-width:1180px; margin:0 auto; padding:calc(8px + env(safe-area-inset-top)) 14px calc(26px + env(safe-area-inset-bottom));}
-
-/* ── 상단 바 ───────────────────────────── */
-.topbar{display:flex; align-items:flex-end; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; padding:4px 2px 10px;}
-.brand{min-width:0;}
-h1{font-size:clamp(25px, 6.4vw, 36px); line-height:1.03; color:#fff; text-shadow:0 0 24px rgba(76,230,255,.22);}
-h1 span{color:var(--cyan); font-size:.7em; margin-left:2px;}
-.sub{margin:3px 0 0; color:var(--muted); font-size:12.5px; letter-spacing:.15px;}
-.keysig{display:flex; align-items:center; gap:5px; flex-wrap:wrap;}
-.keysig span{padding:4px 9px; border-radius:999px; border:1px solid var(--line); background:rgba(19,28,40,.82); color:#d9e6f3; font-size:12px; font-weight:700; white-space:nowrap;}
-.keysig .ks-key{color:var(--emerald); border-color:rgba(62,227,155,.4);}
-.keysig .ks-tempo{font-family:var(--mono); font-weight:600; color:var(--cyan); border-color:rgba(76,230,255,.32);}
-
-/* ── 레이아웃 ───────────────────────────── */
-.layout{display:grid; grid-template-columns:minmax(0,1fr); gap:12px; align-items:start;}
-.col{display:grid; gap:12px; min-width:0;}
-@media (min-width:760px){
-  .layout{grid-template-columns:minmax(0, 1.12fr) minmax(300px, .88fr); gap:14px;}
+.app{display:flex; flex-direction:column; height:100vh; height:100dvh; overflow:hidden}
+.top{
+  flex:0 0 auto; display:flex; align-items:baseline; justify-content:space-between; gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 8px;
 }
+.top h1{margin:0; font-size:21px; font-weight:800; letter-spacing:.2px; color:#fff; line-height:1.1}
+.top .meta{font-family:var(--mono); font-size:11px; color:var(--dim); white-space:nowrap; letter-spacing:.2px}
 
-/* ── 구간 탭 ───────────────────────────── */
-.chips{display:flex; gap:6px; overflow-x:auto; padding:2px 2px 10px; margin:0 -2px; scrollbar-width:none; -webkit-overflow-scrolling:touch; scroll-snap-type:x proximity;}
-.chips::-webkit-scrollbar{display:none}
+.stage{flex:1 1 auto; overflow-y:auto; overflow-x:hidden; -webkit-overflow-scrolling:touch; padding:2px 10px 14px; touch-action:pan-y}
+.sheet{max-width:600px; margin:0 auto; display:flex; flex-direction:column; gap:12px}
+
+.page{
+  position:relative; width:100%; aspect-ratio:485/760; flex:0 0 auto;
+  background:var(--paper); border-radius:10px; overflow:hidden;
+  box-shadow:0 10px 30px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.06);
+}
+.page img{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:auto}
+.page{cursor:zoom-in}
+
+.cursor{position:absolute; inset:0; pointer-events:none; z-index:3}
+.cline{
+  position:absolute; width:.62%; transform:translateX(-50%); border-radius:99px;
+  background:linear-gradient(180deg, rgba(76,230,255,.0), rgba(76,230,255,.75) 10%, rgba(76,230,255,.75) 90%, rgba(76,230,255,0));
+  box-shadow:0 0 10px rgba(76,230,255,.6), 0 0 2px rgba(76,230,255,.9);
+  transition:left .16s ease, top .16s ease, height .16s ease;
+}
+.ring{
+  position:absolute; width:3.1%; height:1.42%; transform:translate(-50%,-50%); border-radius:99px;
+  border:2px solid var(--cyan); background:rgba(76,230,255,.18);
+  box-shadow:0 0 8px rgba(76,230,255,.55);
+  transition:left .16s ease, top .16s ease;
+}
+.ring.lh{border-style:dashed; border-width:1.5px; background:rgba(76,230,255,.10)}
+.cursor.hit .cline{background:linear-gradient(180deg, rgba(62,227,155,0), rgba(62,227,155,.85) 10%, rgba(62,227,155,.85) 90%, rgba(62,227,155,0)); box-shadow:0 0 14px rgba(62,227,155,.8)}
+.cursor.hit .ring{border-color:var(--green); background:rgba(62,227,155,.30); box-shadow:0 0 16px rgba(62,227,155,.85)}
+
+.bar{
+  flex:0 0 auto; position:relative; z-index:5;
+  padding:8px 12px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(10,16,23,.92); border-top:1px solid var(--line);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+}
+.bar.ok{border-top-color:rgba(62,227,155,.7)}
+.face{display:flex; align-items:center; gap:8px; max-width:600px; margin:0 auto}
+.face[hidden]{display:none}
+
+/* idle */
+#faceIdle{flex-direction:column; gap:5px}
+.start{
+  width:100%; max-width:360px; height:50px; border-radius:14px; border:0;
+  background:linear-gradient(180deg,#5eeaff,#2cc8e6); color:#032530;
+  font-size:18px; font-weight:800; letter-spacing:.3px;
+  box-shadow:0 6px 18px rgba(76,230,255,.28), inset 0 1px 0 rgba(255,255,255,.45);
+}
+.start:active{transform:translateY(1px); filter:brightness(.96)}
+.hint{font-size:11px; color:var(--dim); letter-spacing:.1px}
+
+/* wait */
+.stop{
+  flex:0 0 auto; height:42px; padding:0 13px; border-radius:12px; border:1px solid rgba(255,130,118,.45);
+  background:rgba(255,130,118,.14); color:#ffd7d2; font-weight:700; font-size:15px; white-space:nowrap;
+}
+.stop:active{filter:brightness(1.15)}
 .chip{
-  scroll-snap-align:start; flex:0 0 auto; min-height:44px; padding:0 12px;
-  border-radius:12px; border:1px solid var(--line); background:rgba(21,31,44,.86);
-  color:#cbdbec; font-size:13.5px; font-weight:700; display:inline-flex; align-items:center; gap:5px;
-  cursor:pointer; transition:background .15s, color .15s, border-color .15s, transform .08s, box-shadow .15s;
+  flex:1 1 auto; min-width:0; height:42px; border-radius:12px; border:1px solid rgba(76,230,255,.4);
+  background:rgba(76,230,255,.10); display:flex; align-items:baseline; justify-content:center; gap:6px;
+  padding:0 8px; overflow:hidden; white-space:nowrap;
 }
-.chip:active{transform:scale(.97);}
-.chip[aria-selected="true"]{background:var(--cyan); color:var(--cyan-ink); border-color:transparent; box-shadow:0 0 0 1px rgba(76,230,255,.4), 0 6px 18px rgba(76,230,255,.22);}
-.chip[data-done="1"]::after{content:"✓"; font-weight:900; color:var(--emerald); font-size:12px;}
-.chip[aria-selected="true"][data-done="1"]::after{color:var(--emerald-ink);}
+.chip b{font-size:20px; font-weight:800; color:#e9fbff; letter-spacing:.2px; line-height:42px}
+.chip span{font-family:var(--mono); font-size:11px; color:var(--cyan); opacity:.9}
+.chip.lh b::after{content:" 왼손"; font-size:10px; font-weight:600; color:var(--muted); letter-spacing:0}
+.bar.ok .chip{border-color:rgba(62,227,155,.7); background:rgba(62,227,155,.14)}
+.heard{
+  flex:0 0 auto; min-width:34px; text-align:center; font-family:var(--mono); font-size:12px; color:var(--dim);
+  transition:color .15s;
+}
+.heard.on{color:#cfe6f5}
+.heard.ok{color:var(--green); font-weight:700}
+.mini{
+  flex:0 0 auto; width:42px; height:42px; border-radius:12px; border:1px solid var(--line);
+  background:rgba(19,28,40,.85); color:#d9e6f3; font-size:18px; line-height:1; display:grid; place-items:center;
+}
+.mini:active{background:rgba(76,230,255,.18)}
+.mnote{flex:1 0 100%; font-size:11px; color:#ffcf9a; text-align:center; padding-top:2px}
+.face.wait{flex-wrap:wrap}
 
-/* ── 강철 뮤직 스탠드 + 아이보리 악보 ────── */
-.board{
-  position:relative; border-radius:20px; padding:12px 10px 8px;
-  background:linear-gradient(180deg,#1d2a39 0%, #131c27 52%, #0d141d 100%);
-  border:1px solid rgba(152,192,230,.15);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.09), inset 0 -20px 30px rgba(0,0,0,.36), 0 24px 46px -18px rgba(0,0,0,.7);
+/* done */
+#faceDone{justify-content:center; gap:12px}
+.doneTxt{font-size:18px; font-weight:800; color:var(--green); letter-spacing:.2px}
+.again{
+  height:42px; padding:0 16px; border-radius:12px; border:1px solid rgba(62,227,155,.5);
+  background:rgba(62,227,155,.14); color:#d8ffef; font-weight:700; font-size:15px;
 }
-.board::before{content:""; position:absolute; left:22px; right:22px; top:0; height:1px; background:linear-gradient(90deg, transparent, rgba(175,220,255,.4), transparent);}
-.board-head{display:flex; align-items:center; justify-content:space-between; gap:4px 8px; flex-wrap:wrap; padding:2px 6px 9px;}
-.sec-title{display:flex; align-items:baseline; gap:8px; flex-wrap:wrap; min-width:0;}
-#secName{font-family:var(--display); font-size:19px; color:#fff; letter-spacing:.3px;}
-.sec-range{font-family:var(--mono); font-size:12px; font-weight:600; color:var(--cyan); background:rgba(76,230,255,.1); border:1px solid rgba(76,230,255,.3); padding:2px 8px; border-radius:999px; white-space:nowrap;}
-.tap-hint{font-size:11.5px; color:var(--dim); white-space:nowrap;}
 
-.paper-wrap{
-  position:relative; border-radius:10px; overflow-y:auto; overflow-x:hidden;
-  max-height:43vh; max-height:43svh;
-  background:#080d13; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  box-shadow:inset 0 0 0 1px rgba(0,0,0,.55), inset 0 10px 16px -10px rgba(0,0,0,.85);
+/* tablet / desktop: two pages side by side, fitted to the stage height */
+@media (min-width: 820px){
+  .stage{display:flex; justify-content:center; align-items:flex-start; padding:4px 14px 14px}
+  .sheet{flex-direction:row; justify-content:center; align-items:flex-start; gap:14px; max-width:none; width:auto;
+         height:100%; max-height:100%}
+  .page{width:auto; height:100%; max-height:calc(100dvh - 150px); aspect-ratio:485/760; cursor:zoom-in}
+  .top{padding-left:20px; padding-right:20px}
+  .top h1{font-size:24px}
 }
-.paper{background:var(--paper); color:var(--ink); border-radius:8px; padding:2px 8px 10px; box-shadow:0 1px 0 rgba(255,255,255,.75) inset;}
-.paper-empty{padding:26px 10px; text-align:center; color:#4a5564; font-size:13px;}
-.strip{display:block; width:100%; margin:0; padding:5px 0 7px; border:0; background:transparent; color:inherit; cursor:zoom-in; text-align:left; transition:background .12s;}
-.strip:active{background:rgba(76,230,255,.09);}
-.strip + .strip{border-top:1px solid rgba(17,24,32,.1);}
-.strip-cap{display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 2px 1px; font-family:var(--mono); font-size:10.5px; font-weight:600; letter-spacing:.25px; color:rgba(17,24,32,.72);}
-.strip-cap i{font-style:normal; font-family:var(--sans); font-weight:700; font-size:10.5px; color:rgba(17,24,32,.62);}
-.strip img{display:block; width:100%; height:auto; pointer-events:none; user-select:none; -webkit-user-drag:none;}
-.paper-div{display:flex; align-items:center; gap:8px; padding:12px 3px 3px; font-size:12.5px; font-weight:800; color:rgba(17,24,32,.8);}
-.paper-div:first-child{padding-top:5px;}
-.paper-div span{flex:0 0 auto;}
-.paper-div em{font-style:normal; font-family:var(--mono); font-size:11px; font-weight:600; color:rgba(17,24,32,.68);}
-.paper-div::after{content:""; flex:1; height:1px; background:rgba(17,24,32,.2); border-radius:2px;}
 
-.stand-lip{
-  position:relative; height:15px; margin:8px -3px 0; border-radius:7px;
-  background:linear-gradient(180deg,#3a4f66 0%, #243447 46%, #16212e 100%);
-  box-shadow:inset 0 1px 0 rgba(195,228,255,.38), 0 7px 12px rgba(0,0,0,.5);
-}
-.stand-lip::before, .stand-lip::after{
-  content:""; position:absolute; top:3px; width:9px; height:9px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #b6cfe5, #3b5269 58%, #131e2a);
-  box-shadow:inset 0 -1px 2px rgba(0,0,0,.65);
-}
-.stand-lip::before{left:14px}
-.stand-lip::after{right:14px}
-
-.tip{display:flex; align-items:flex-start; gap:10px; margin-top:10px; padding:10px 12px; border-radius:14px;
-  background:linear-gradient(180deg, rgba(76,230,255,.095), rgba(76,230,255,.028)); border:1px solid rgba(76,230,255,.24);}
-.tip-tag{flex:0 0 auto; font-size:11px; font-weight:800; letter-spacing:.35px; color:var(--cyan-ink); background:var(--cyan); border-radius:6px; padding:3px 7px; margin-top:1px; white-space:nowrap;}
-.tip p{margin:0; font-size:14px; line-height:1.58; color:#dcebf8; word-break:keep-all;}
-
-/* ── 패널 공통 ─────────────────────────── */
-.panel{
-  background:linear-gradient(180deg, #182331 0%, #111a26 100%);
-  border:1px solid var(--line); border-radius:18px; padding:14px;
-  box-shadow:0 16px 32px -20px rgba(0,0,0,.85), inset 0 1px 0 rgba(255,255,255,.055);
-  display:grid; gap:10px; min-width:0;
-}
-.panel h2{font-size:20px; color:#fff;}
-.panel .h-note{font-family:var(--mono); font-size:12px; color:var(--muted); font-weight:500;}
-
-/* ── 연습 기록 ─────────────────────────── */
-.p-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap;}
-.prog-text{font-family:var(--mono); font-size:12.5px; color:var(--muted);}
-.prog-text b{color:var(--emerald); font-size:15px;}
-.progbar{display:grid; grid-template-columns:repeat(5, 1fr); gap:5px;}
-.progseg{height:7px; border-radius:99px; background:#22303f; transition:background .2s, box-shadow .2s;}
-.progseg.on{background:linear-gradient(90deg, var(--emerald), var(--cyan)); box-shadow:0 0 9px rgba(62,227,155,.5);}
-.p-sec-name{margin:0; font-size:13px; color:var(--muted); line-height:1.5;}
-.p-actions{display:flex; flex-wrap:wrap; gap:8px; align-items:stretch;}
-.p-actions[hidden]{display:none;}
-.done-btn{
-  flex:1 1 100%; min-height:50px; display:flex; align-items:center; justify-content:center; gap:9px;
-  font-weight:800; font-size:15px; border-radius:12px; border:1.5px solid rgba(62,227,155,.46);
-  background:rgba(62,227,155,.085); color:#cbf8e5; cursor:pointer; transition:background .15s, color .15s, box-shadow .15s, transform .08s;
-}
-.done-btn:active{transform:scale(.985);}
-.done-btn .check{width:20px; height:20px; border-radius:6px; border:2px solid currentColor; display:grid; place-items:center; font-size:13px; line-height:1; flex:0 0 auto;}
-.done-btn .check::after{content:"✓"; opacity:0; font-weight:900;}
-.done-btn[aria-pressed="true"]{background:var(--emerald); color:var(--emerald-ink); border-color:transparent; box-shadow:0 0 22px rgba(62,227,155,.35);}
-.done-btn[aria-pressed="true"] .check::after{opacity:1;}
-.best-box{flex:1 1 116px; padding:6px 12px 7px; border-radius:12px; border:1px solid var(--line); background:rgba(8,13,19,.58); display:flex; flex-direction:column; justify-content:center; min-height:52px;}
-.best-label{font-size:11px; color:var(--dim); letter-spacing:.15px;}
-.best-val{font-family:var(--mono); font-size:25px; font-weight:700; color:var(--amber); line-height:1.12; font-variant-numeric:tabular-nums;}
-.best-val small{font-family:var(--sans); font-size:11px; color:var(--dim); margin-left:4px; font-weight:600;}
-.best-box.none .best-val{color:#6f8296;}
-.record-btn{
-  flex:1 1 150px; min-height:52px; border-radius:12px; border:1.5px solid rgba(255,207,107,.42);
-  background:rgba(255,207,107,.085); color:#ffe8b8; font-weight:700; font-size:13.5px; cursor:pointer; padding:6px 10px;
-  transition:background .15s, transform .08s, opacity .15s;
-}
-.record-btn b{font-family:var(--mono); font-size:14.5px;}
-.record-btn:active{transform:scale(.985);}
-.record-btn[disabled]{cursor:default; opacity:.72; background:rgba(14,21,30,.6); border-color:var(--line); color:#c3b48b;}
-.p-note{margin:0; font-size:11.5px; color:var(--dim); line-height:1.5;}
-
-/* ── 메트로놈 ──────────────────────────── */
-.m-head{display:flex; align-items:baseline; justify-content:space-between; gap:8px;}
-.m-display{
-  display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 14px; border-radius:14px;
-  background:radial-gradient(115% 135% at 10% 15%, rgba(76,230,255,.13), transparent 56%), #0b131d;
-  border:1px solid rgba(76,230,255,.16);
-}
-.leds{display:flex; gap:9px; align-items:center; padding:4px 2px;}
-.led{width:17px; height:17px; border-radius:50%; background:#1f2c3b; box-shadow:inset 0 2px 3px rgba(0,0,0,.75), 0 0 0 1px rgba(130,170,210,.14); transition:background .05s linear, box-shadow .05s linear, transform .05s linear;}
-.led.accent{box-shadow:inset 0 2px 3px rgba(0,0,0,.75), 0 0 0 1.5px rgba(76,230,255,.42);}
-.led.on{background:var(--emerald); box-shadow:0 0 15px rgba(62,227,155,.95), 0 0 3px #fff inset; transform:scale(1.14);}
-.led.accent.on{background:var(--cyan); box-shadow:0 0 19px rgba(76,230,255,1), 0 0 3px #fff inset; transform:scale(1.2);}
-.bpm-read{display:flex; align-items:baseline; gap:6px;}
-#bpmNum{font-family:var(--mono); font-size:52px; font-weight:800; line-height:.92; color:#fff; letter-spacing:-1.5px; text-shadow:0 0 26px rgba(76,230,255,.35); font-variant-numeric:tabular-nums;}
-.bpm-unit{font-size:12px; color:var(--muted); font-weight:700; letter-spacing:.5px;}
-.metro.running #bpmNum{color:var(--cyan);}
-.bpm-slider-row{display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:8px;}
-.rng-end{font-family:var(--mono); font-size:11px; color:var(--dim);}
-input[type=range]{
-  -webkit-appearance:none; appearance:none; width:100%; height:44px; margin:0; background:transparent; cursor:pointer; touch-action:pan-y;
-}
-input[type=range]::-webkit-slider-runnable-track{
-  height:8px; border-radius:99px;
-  background:linear-gradient(90deg, var(--cyan), var(--emerald)) 0 0 / var(--fill, 50%) 100% no-repeat, #223041;
-  box-shadow:inset 0 1px 2px rgba(0,0,0,.65);
-}
-input[type=range]::-webkit-slider-thumb{
-  -webkit-appearance:none; width:28px; height:28px; margin-top:-10px; border-radius:50%; border:0;
-  background:radial-gradient(circle at 35% 30%, #ffffff, var(--cyan) 62%, #1790ab);
-  box-shadow:0 0 0 4px rgba(76,230,255,.16), 0 2px 6px rgba(0,0,0,.65);
-}
-input[type=range]::-moz-range-track{height:8px; border-radius:99px; background:#223041;}
-input[type=range]::-moz-range-progress{height:8px; border-radius:99px; background:linear-gradient(90deg, var(--cyan), var(--emerald));}
-input[type=range]::-moz-range-thumb{width:26px; height:26px; border-radius:50%; border:0; background:radial-gradient(circle at 35% 30%, #ffffff, var(--cyan) 62%, #1790ab); box-shadow:0 0 0 4px rgba(76,230,255,.16), 0 2px 6px rgba(0,0,0,.65);}
-.presets{display:flex; gap:6px;}
-.preset{
-  flex:1 1 0; min-width:0; min-height:44px; border-radius:11px; border:1px solid var(--line); background:rgba(12,19,28,.7);
-  color:#cfe0ef; font-family:var(--mono); font-size:13.5px; font-weight:700; cursor:pointer; padding:0 2px;
-  display:inline-flex; align-items:center; justify-content:center; gap:3px; white-space:nowrap; transition:background .15s, color .15s, transform .08s;
-}
-.preset:active{transform:scale(.96);}
-.preset em{font-style:normal; font-family:var(--sans); font-size:10px; font-weight:800; color:var(--amber);}
-.preset[aria-pressed="true"]{background:var(--cyan); color:var(--cyan-ink); border-color:transparent; box-shadow:0 0 15px rgba(76,230,255,.3);}
-.preset[aria-pressed="true"] em{color:#06495a;}
-.m-actions{display:flex; gap:8px;}
-.start-btn{
-  flex:1.45; min-height:58px; display:flex; align-items:center; justify-content:center; gap:10px; border:0; border-radius:14px;
-  background:linear-gradient(180deg, #55f0b0, #1fc98a); color:#04261a; font-weight:900; font-size:18px; cursor:pointer;
-  box-shadow:0 10px 22px -10px rgba(62,227,155,.7), inset 0 1px 0 rgba(255,255,255,.5); transition:transform .08s, box-shadow .15s;
-}
-.start-btn:active{transform:scale(.985);}
-.start-btn .ico{width:0; height:0; border-style:solid; border-width:8px 0 8px 13px; border-color:transparent transparent transparent #04261a;}
-.metro.running .start-btn{background:linear-gradient(180deg, #ff9b8f, #ff7468); color:#310807; box-shadow:0 10px 22px -10px rgba(255,116,104,.65), inset 0 1px 0 rgba(255,255,255,.42);}
-.metro.running .start-btn .ico{width:13px; height:15px; border:0; border-radius:2px; background:#310807;}
-.tap-btn{
-  flex:1; min-height:58px; padding:4px 6px; border-radius:14px; border:1.5px solid rgba(76,230,255,.36); background:rgba(76,230,255,.07);
-  color:#dcf7ff; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-  transition:background .12s, transform .08s;
-}
-.tap-btn:active{transform:scale(.97); background:rgba(76,230,255,.17);}
-.tap-btn span{font-weight:800; font-size:15px;}
-.tap-btn small{font-size:10.5px; color:var(--muted);}
-.m-warn{margin:0; font-size:12px; line-height:1.5; color:var(--amber); background:rgba(255,207,107,.08); border:1px solid rgba(255,207,107,.3); border-radius:10px; padding:7px 10px;}
-
-/* ── 미니 피아노 ───────────────────────── */
-.pn-head{display:flex; align-items:center; justify-content:space-between; gap:6px 8px; flex-wrap:wrap;}
-.pn-head h2{display:flex; align-items:baseline; gap:7px;}
-.pn-range{font-family:var(--mono); font-size:11.5px; font-weight:500; color:var(--muted);}
-.pn-tools{display:flex; gap:6px; flex-wrap:wrap;}
-.mini-btn{min-height:44px; padding:0 11px; border-radius:11px; border:1px solid var(--line); background:rgba(12,19,28,.7); color:#cfe0ef; font-size:12.5px; font-weight:700; cursor:pointer; transition:background .15s, color .15s, transform .08s;}
-.mini-btn:active{transform:scale(.96);}
-.mini-btn[aria-pressed="true"]{background:var(--cyan); color:var(--cyan-ink); border-color:transparent;}
-.piano-scroll{
-  border-radius:12px; overflow-x:auto; overflow-y:hidden; background:#060b11; padding:8px 8px 10px;
-  border:1px solid rgba(150,190,230,.15); -webkit-overflow-scrolling:touch; scrollbar-width:thin; scrollbar-color:#33475c #0b121a;
-}
-.piano{position:relative; display:flex; height:154px; width:100%; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; touch-action:manipulation;}
-.piano-scroll.big .piano{width:690px;}
-.key{position:relative; border:0; padding:0; margin:0; cursor:pointer; -webkit-tap-highlight-color:transparent; font-family:var(--sans);}
-.key.white{
-  flex:1 1 0; min-width:0; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:1px;
-  padding:0 0 7px; border-radius:0 0 8px 8px; color:#3a4450; font-weight:700; font-size:13px; line-height:1.05;
-  background:linear-gradient(180deg, #fffefa 0%, #f4f1e6 76%, #dcd7c7 100%);
-  box-shadow:inset 0 -7px 0 rgba(0,0,0,.07), inset -1px 0 0 rgba(20,26,32,.24), inset 1px 0 0 rgba(255,255,255,.75), 0 2px 0 rgba(0,0,0,.42);
-  transition:background .05s, transform .05s;
-}
-.key.white .ko{font-size:9px; font-weight:600; color:rgba(58,68,80,.62); font-family:var(--mono);}
-.key.white.down{background:linear-gradient(180deg, #e4f8f4 0%, #c9ede3 85%, #aedbd0 100%); transform:translateY(2px); box-shadow:inset 0 -3px 0 rgba(0,0,0,.12), 0 0 16px rgba(76,230,255,.3);}
-.key.black{
-  position:absolute; top:0; width:calc(100% / 15 * 0.6); height:62%; transform:translateX(-50%); z-index:2;
-  border-radius:0 0 5px 5px; color:#c9d5e2; font-size:9.5px; font-weight:700; line-height:1.02;
-  display:flex; align-items:flex-end; justify-content:center; padding-bottom:5px;
-  background:linear-gradient(180deg, #3a444f 0%, #161d25 55%, #05090d 100%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 3px 5px rgba(0,0,0,.65);
-  transition:background .05s, box-shadow .05s;
-}
-.key.black .kl{display:flex; flex-direction:column; align-items:center;}
-.key.black .kl i{font-style:normal;}
-.key.black.down{background:linear-gradient(180deg, #1d4a52, #0b2e35 70%, #04161a); box-shadow:0 0 14px rgba(76,230,255,.45), inset 0 1px 0 rgba(255,255,255,.2); transform:translateX(-50%) translateY(1px);}
-.key.black.fsharp{
-  background:linear-gradient(180deg, #23a67c 0%, #0e634c 58%, #053527 100%);
-  box-shadow:inset 0 1px 0 rgba(190,255,230,.6), 0 0 13px rgba(62,227,155,.5), 0 3px 5px rgba(0,0,0,.55);
-  color:#e2fff2; font-weight:900;
-}
-.key.black.fsharp.down{background:linear-gradient(180deg, #43e8a8, #13976d 70%, #0a5c45); box-shadow:0 0 20px rgba(62,227,155,.75);}
-.piano.labels-none .kl{visibility:hidden;}
-.piano-scroll.big .key.white{font-size:17px; padding-bottom:9px;}
-.piano-scroll.big .key.white .ko{font-size:11px;}
-.piano-scroll.big .key.black{font-size:12px; padding-bottom:7px;}
-.pn-note{margin:0; font-size:12px; color:var(--muted); line-height:1.5; display:flex; align-items:center; gap:7px;}
-.fs-dot{flex:0 0 auto; width:11px; height:11px; border-radius:3px; background:linear-gradient(180deg,#3fe3a2,#0e634c); box-shadow:0 0 8px rgba(62,227,155,.65);}
-.pn-note b{color:#a8f5d6;}
-
-/* ── 하단 ─────────────────────────────── */
-.foot{margin:16px 2px 0; color:var(--dim); font-size:11.5px; line-height:1.6; text-align:center;}
-.foot p{margin:0;}
-
-/* ── 악보 크게 보기 뷰어 ────────────────── */
-.viewer{
-  position:fixed; inset:0; z-index:60; display:flex; flex-direction:column;
-  background:rgba(6,10,15,.985);
-  padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));
-  backdrop-filter:blur(6px);
-}
-.viewer[hidden]{display:none;}
-.vbar{display:grid; gap:7px; flex:0 0 auto; padding:0 2px 8px;}
-.vhead{display:flex; align-items:center; justify-content:space-between; gap:8px;}
-.vtitle{font-family:var(--display); font-size:20px; color:#fff; letter-spacing:.3px;}
-.vtools{display:flex; align-items:center; gap:6px; flex-wrap:wrap;}
-.vbtn{
-  min-width:44px; min-height:44px; padding:0 12px; border-radius:11px; border:1px solid var(--line2);
-  background:#16212e; color:#e3eef9; font-size:14px; font-weight:800; cursor:pointer;
-  display:inline-flex; align-items:center; justify-content:center;
-}
-.vbtn:active{transform:scale(.96);}
-.vbtn:disabled{opacity:.38; cursor:default;}
-.vbtn[aria-pressed="true"]{background:var(--cyan); color:var(--cyan-ink); border-color:transparent;}
-.vclose{background:rgba(255,130,118,.16); border-color:rgba(255,130,118,.45); color:#ffd9d4;}
-.vpos{font-family:var(--mono); font-size:12.5px; color:var(--muted); min-width:44px; text-align:center;}
-.vzoom{font-family:var(--mono); font-size:12.5px; color:var(--cyan); min-width:42px; text-align:center; font-weight:700;}
-.vtools .vbtn:nth-child(1){margin-right:-4px;}
-.vtools .vbtn:nth-child(3){margin-right:auto;}
-.vstage{
-  position:relative; flex:1 1 auto; min-height:0; overflow:auto; border-radius:12px; padding:10px;
-  background:#f9f6ec; border:1px solid rgba(255,255,255,.12); touch-action:pan-x pan-y; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
-  box-shadow:0 0 0 1px rgba(0,0,0,.5), 0 18px 40px -14px rgba(0,0,0,.8);
-}
-.vcanvas{display:block; margin:0 auto; position:relative;}
-.vcanvas img{display:block; max-width:none; user-select:none; -webkit-user-drag:none;}
-.vhint{flex:0 0 auto; margin:7px 2px 0; font-size:11.5px; color:var(--dim); text-align:center; line-height:1.45;}
-
-/* ── 화면 높이/폭별 조정 ────────────────── */
-@media (min-width:760px){
-  .paper-wrap{max-height:min(60vh, 620px); max-height:min(60svh, 620px);}
-  .piano{height:170px;}
-}
-@media (max-height:520px){
-  .paper-wrap{max-height:none;}
-  .vhint{display:none;}
-  .piano{height:132px;}
-  .sub{display:none;}
-}
-@media (prefers-reduced-motion:reduce){
-  *{transition:none !important; scroll-behavior:auto !important;}
-}
+/* fullscreen viewer (tap the sheet for a closer look) */
+.viewer{position:fixed; inset:0; z-index:40; background:rgba(5,9,14,.97); display:flex; flex-direction:column}
+.viewer[hidden]{display:none}
+.vbar{display:flex; align-items:center; justify-content:flex-end; gap:6px; padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
+.vbar .sp{flex:1 1 auto; font-family:var(--mono); font-size:12px; color:var(--dim); padding-left:4px}
+.vbtn{height:36px; min-width:38px; padding:0 10px; border-radius:10px; border:1px solid var(--line); background:rgba(19,28,40,.9); color:#dce9f5; font-size:14px; font-weight:700}
+.vstage{flex:1 1 auto; overflow:hidden; display:grid; place-items:center; touch-action:none; padding:4px}
+.vstage img{max-width:96vw; max-height:100%; transform-origin:center center; will-change:transform; background:var(--paper); border-radius:6px; box-shadow:0 12px 40px rgba(0,0,0,.6)}
 </style>
 </head>
 <body>
 <div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <h1>Can't Let Go <span>연습장</span></h1>
-      <p class="sub">Geometry Dash · DJVI · 피아노 연습</p>
-    </div>
-    <div class="keysig" aria-label="사장조, 샵 하나(파), 4분의 4박자, 원곡 빠르기 170">
-      <span class="ks-key">G장조</span>
-      <span>♯ 파</span>
-      <span>4/4</span>
-      <span class="ks-tempo">♩=170</span>
-    </div>
+  <header class="top">
+    <h1>Can't Let Go</h1>
+    <span class="meta">G장조 · 4/4 · ♩=170</span>
   </header>
 
-  <main class="layout">
-    <div class="col col-main">
-      <section class="stand" aria-label="악보 스탠드">
-        <div class="chips" id="chips" role="tablist" aria-label="연습 구간 선택"></div>
-
-        <div class="board">
-          <div class="board-head">
-            <div class="sec-title">
-              <span id="secName">인트로 · 메인</span>
-              <span class="sec-range" id="secRange">1~16마디</span>
-            </div>
-            <span class="tap-hint">악보를 탭하면 크게 봐요</span>
-          </div>
-          <div class="paper-wrap" id="paperWrap">
-            <div class="paper" id="paper"></div>
-          </div>
-          <div class="stand-lip" aria-hidden="true"></div>
-        </div>
-
-        <div class="tip" id="tip">
-          <span class="tip-tag">연습 포인트</span>
-          <p id="tipText"></p>
-        </div>
-      </section>
-
-      <section class="panel practice" id="practice" aria-label="연습 기록">
-        <div class="p-head">
-          <h2>연습 기록</h2>
-          <div class="prog-text" id="progText" aria-live="polite"><b id="progNum">0</b> / 5 구간 완료</div>
-        </div>
-        <div class="progbar" id="progBar" aria-hidden="true">
-          <span class="progseg"></span><span class="progseg"></span><span class="progseg"></span><span class="progseg"></span><span class="progseg"></span>
-        </div>
-        <p class="p-sec-name" id="pSecName"></p>
-        <div class="p-actions" id="pActions">
-          <button type="button" class="done-btn" id="doneBtn" aria-pressed="false">
-            <span class="check" aria-hidden="true"></span><span id="doneLabel">연습 완료로 표시</span>
-          </button>
-          <div class="best-box none" id="bestBox">
-            <span class="best-label">최고 클리어 BPM</span>
-            <span class="best-val"><span id="bestVal">—</span><small>BPM</small></span>
-          </div>
-          <button type="button" class="record-btn" id="recordBtn">지금 <b>100</b> BPM 기록하기</button>
-        </div>
-        <p class="p-note">체크와 최고 BPM은 이 브라우저에 자동 저장돼요.</p>
-      </section>
-    </div>
-
-    <div class="col col-side">
-      <section class="panel metro" id="metroPanel" aria-label="메트로놈">
-        <div class="m-head">
-          <h2>메트로놈</h2>
-          <span class="h-note" id="mCount">연습 시작 0회</span>
-        </div>
-        <div class="m-display">
-          <div class="leds" id="leds" aria-hidden="true">
-            <span class="led accent"></span><span class="led"></span><span class="led"></span><span class="led"></span>
-          </div>
-          <div class="bpm-read"><span id="bpmNum">100</span><span class="bpm-unit">BPM</span></div>
-        </div>
-        <div class="bpm-slider-row">
-          <span class="rng-end">60</span>
-          <input type="range" id="bpmRange" min="60" max="190" step="1" value="100" aria-label="빠르기 조절 (60에서 190 BPM)">
-          <span class="rng-end">190</span>
-        </div>
-        <div class="presets" id="presets" role="group" aria-label="빠른 템포 선택">
-          <button type="button" class="preset" data-bpm="90" aria-pressed="false">90</button>
-          <button type="button" class="preset" data-bpm="110" aria-pressed="false">110</button>
-          <button type="button" class="preset" data-bpm="130" aria-pressed="false">130</button>
-          <button type="button" class="preset" data-bpm="150" aria-pressed="false">150</button>
-          <button type="button" class="preset" data-bpm="170" aria-pressed="false">170 <em>원곡</em></button>
-        </div>
-        <div class="m-actions">
-          <button type="button" class="start-btn" id="startBtn" aria-pressed="false">
-            <span class="ico" aria-hidden="true"></span><span id="startLabel">시작</span>
-          </button>
-          <button type="button" class="tap-btn" id="tapBtn">
-            <span>탭 템포</span><small>두드려서 맞추기</small>
-          </button>
-        </div>
-        <p class="m-warn" id="audioWarn" hidden>이 브라우저에서는 소리를 지원하지 않아요. 박자등만 동작해요.</p>
-      </section>
-
-      <section class="panel piano-panel" id="pianoPanel" aria-label="미니 피아노 건반">
-        <div class="pn-head">
-          <h2>미니 피아노 <span class="pn-range">G3 – G5</span></h2>
-          <div class="pn-tools">
-            <button type="button" class="mini-btn" id="labelBtn" aria-label="건반 이름 표시 바꾸기">이름: 도레미</button>
-            <button type="button" class="mini-btn" id="sizeBtn" aria-pressed="false">건반 크게</button>
-          </div>
-        </div>
-        <div class="piano-scroll" id="pianoScroll">
-          <div class="piano" id="piano"></div>
-        </div>
-        <p class="pn-note"><span class="fs-dot" aria-hidden="true"></span><span>사장조 조표의 <b>파♯</b> 건반 두 곳을 초록빛으로 표시했어요.</span></p>
-      </section>
+  <main class="stage" id="stage">
+    <div class="sheet" id="sheet">
+      <div class="page" data-p="1">
+        <img src="sheets/sheet_p1.png" alt="Can't Let Go 계이름 악보 1쪽 (1~30마디)" draggable="false">
+        <div class="cursor" id="cur1" hidden><i class="cline"></i></div>
+      </div>
+      <div class="page" data-p="2">
+        <img src="sheets/sheet_p2.png" alt="Can't Let Go 계이름 악보 2쪽 (31~58마디)" draggable="false">
+        <div class="cursor" id="cur2" hidden><i class="cline"></i></div>
+      </div>
     </div>
   </main>
 
-  <footer class="foot">
-    <p>악보: Geometry Dash – Can’t Let Go (DJVI) · 사장조(♯파) · 4/4 · ♩=170</p>
-    <p>브라우저 메뉴에서 “홈 화면에 추가”를 하면 오프라인에서도 열려요.</p>
+  <footer class="bar" id="bar">
+    <div class="face idle" id="faceIdle">
+      <button type="button" class="start" id="startBtn">▶ 연주 시작</button>
+      <span class="hint">피아노로 치면 마이크가 듣고, 맞으면 다음 음으로 넘어가요</span>
+    </div>
+    <div class="face wait" id="faceWait" hidden>
+      <button type="button" class="stop" id="stopBtn">■ 정지</button>
+      <div class="chip" id="chip" aria-live="polite"><b id="chipKo">미5</b><span id="chipEn">E5</span></div>
+      <div class="heard" id="heard" aria-hidden="true">·</div>
+      <button type="button" class="mini" id="listenBtn" aria-label="이 음 듣기" title="듣기">♪</button>
+      <button type="button" class="mini" id="skipBtn" aria-label="건너뛰기" title="건너뛰기">→</button>
+      <div class="mnote" id="micNote" hidden></div>
+    </div>
+    <div class="face done" id="faceDone" hidden>
+      <span class="doneTxt">완주! 58마디</span>
+      <button type="button" class="again" id="againBtn">↻ 다시 시작</button>
+    </div>
   </footer>
 </div>
 
-<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="악보 크게 보기" hidden>
+<div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="악보 크게 보기">
   <div class="vbar">
-    <div class="vhead">
-      <span class="vtitle" id="vTitle">1~5마디</span>
-      <button type="button" class="vbtn vclose" id="vClose">닫기</button>
-    </div>
-    <div class="vtools">
-      <button type="button" class="vbtn" id="vPrev" aria-label="이전 악보">◀</button>
-      <span class="vpos" id="vPos">1 / 4</span>
-      <button type="button" class="vbtn" id="vNext" aria-label="다음 악보">▶</button>
-      <button type="button" class="vbtn" id="vRotate" aria-pressed="false">돌리기</button>
-      <button type="button" class="vbtn" id="vZoomOut" aria-label="축소">−</button>
-      <span class="vzoom" id="vZoom">1.0×</span>
-      <button type="button" class="vbtn" id="vZoomIn" aria-label="확대">+</button>
-    </div>
+    <span class="sp" id="vPg">1/2</span>
+    <button type="button" class="vbtn" id="vPgBtn" aria-label="다른 쪽">⇄</button>
+    <button type="button" class="vbtn" id="vOut" aria-label="축소">−</button>
+    <button type="button" class="vbtn" id="vIn" aria-label="확대">+</button>
+    <button type="button" class="vbtn" id="vRot" aria-label="돌리기">↻</button>
+    <button type="button" class="vbtn" id="vClose">닫기</button>
   </div>
-  <div class="vstage" id="vStage">
-    <div class="vcanvas" id="vCanvas"><img id="vImg" alt=""></div>
-  </div>
-  <p class="vhint" id="vHint">두 손가락으로 벌리거나 두 번 탭해서 확대 · <b>돌리기</b>를 누르면 세로 화면에서도 더 크게 볼 수 있어요.</p>
+  <div class="vstage" id="vstage"><img id="vimg" alt="악보 크게 보기" draggable="false"></div>
 </div>
 
+<script id="clg-data" type="application/json">{"steps":[{"m":1,"b":1.0,"s":1,"p":1,"x":122.6,"y":165.5,"t":76,"g":0,"lh":0,"n":[[40,1,122.6,228.1],[52,1,122.6,213.0],[76,0,122.6,165.5]],"acc":[40,52,76]},{"m":1,"b":2.0,"s":1,"p":1,"x":138.8,"y":165.5,"t":76,"g":0,"lh":0,"n":[[76,0,138.8,165.5]],"acc":[76]},{"m":1,"b":3.0,"s":1,"p":1,"x":155.0,"y":161.2,"t":79,"g":0,"lh":0,"n":[[79,0,155.0,161.2]],"acc":[79]},{"m":1,"b":4.0,"s":1,"p":1,"x":171.2,"y":161.2,"t":79,"g":0,"lh":0,"n":[[55,1,171.2,208.7],[43,1,171.2,223.8],[79,0,171.2,161.2]],"acc":[43,55,79]},{"m":2,"b":1.0,"s":1,"p":1,"x":196.2,"y":161.2,"t":79,"g":0,"lh":0,"n":[[50,1,196.2,215.2],[38,1,196.2,230.3],[79,0,196.2,161.2]],"acc":[38,50,79]},{"m":2,"b":1.5,"s":1,"p":1,"x":207.1,"y":167.6,"t":74,"g":0,"lh":0,"n":[[74,0,207.1,167.6]],"acc":[74]},{"m":2,"b":2.5,"s":1,"p":1,"x":223.3,"y":167.6,"t":74,"g":0,"lh":0,"n":[[50,1,223.3,215.2],[38,1,223.3,230.3],[74,0,223.3,167.6]],"acc":[38,50,74]},{"m":2,"b":3.5,"s":1,"p":1,"x":239.5,"y":169.8,"t":72,"g":0,"lh":0,"n":[[72,0,239.5,169.8]],"acc":[72]},{"m":2,"b":4.0,"s":1,"p":1,"x":250.4,"y":174.1,"t":69,"g":0,"lh":0,"n":[[69,0,250.4,174.1]],"acc":[69]},{"m":2,"b":4.5,"s":1,"p":1,"x":261.4,"y":169.8,"t":72,"g":0,"lh":0,"n":[[72,0,261.4,169.8]],"acc":[72]},{"m":3,"b":1.0,"s":1,"p":1,"x":285.6,"y":169.8,"t":72,"g":0,"lh":0,"n":[[48,1,285.6,217.3],[36,1,285.6,232.4],[72,0,285.6,169.8]],"acc":[36,48,72]},{"m":3,"b":2.0,"s":1,"p":1,"x":301.7,"y":169.8,"t":72,"g":0,"lh":0,"n":[[72,0,301.7,169.8]],"acc":[72]},{"m":3,"b":3.0,"s":1,"p":1,"x":317.8,"y":165.5,"t":76,"g":0,"lh":0,"n":[[76,0,317.8,165.5]],"acc":[76]},{"m":3,"b":4.0,"s":1,"p":1,"x":333.8,"y":165.5,"t":76,"g":0,"lh":0,"n":[[76,0,333.8,165.5]],"acc":[76]},{"m":3,"b":4.5,"s":1,"p":1,"x":344.6,"y":165.5,"t":76,"g":0,"lh":0,"n":[[76,0,344.6,165.5]],"acc":[76]},{"m":4,"b":1.0,"s":1,"p":1,"x":364.1,"y":215.2,"t":50,"g":0,"lh":1,"n":[[50,1,364.1,215.2],[38,1,364.1,230.3]],"acc":[38,50]},{"m":4,"b":1.5,"s":1,"p":1,"x":374.9,"y":167.6,"t":74,"g":0,"lh":0,"n":[[74,0,374.9,167.6]],"acc":[74]},{"m":4,"b":2.5,"s":1,"p":1,"x":391.0,"y":167.6,"t":74,"g":0,"lh":0,"n":[[50,1,391.0,215.2],[38,1,391.0,230.3],[74,0,391.0,167.6]],"acc":[38,50,74]},{"m":4,"b":3.5,"s":1,"p":1,"x":407.0,"y":169.8,"t":72,"g":0,"lh":0,"n":[[72,0,407.0,169.8]],"acc":[72]},{"m":4,"b":4.0,"s":1,"p":1,"x":417.8,"y":161.2,"t":79,"g":0,"lh":0,"n":[[79,0,417.8,161.2]],"acc":[79]},{"m":4,"b":4.5,"s":1,"p":1,"x":428.6,"y":163.3,"t":78,"g":0,"lh":0,"n":[[78,0,428.6,163.3]],"acc":[78]},{"m":5,"b":1.0,"s":1,"p":1,"x":452.6,"y":165.5,"t":76,"g":0,"lh":0,"n":[[52,1,452.6,213.0],[40,1,452.6,228.1],[76,0,452.6,165.5]],"acc":[40,52,76]},{"m":5,"b":2.0,"s":1,"p":1,"x":468.7,"y":165.5,"t":76,"g":0,"lh":0,"n":[[76,0,468.7,165.5]],"acc":[76]},{"m":5,"b":3.0,"s":1,"p":1,"x":484.8,"y":161.2,"t":79,"g":0,"lh":0,"n":[[79,0,484.8,161.2]],"acc":[79]},{"m":5,"b":4.0,"s":1,"p":1,"x":500.9,"y":161.2,"t":79,"g":0,"lh":0,"n":[[55,1,500.9,208.7],[43,1,500.9,223.8],[79,0,500.9,161.2]],"acc":[43,55,79]},{"m":5,"b":4.5,"s":1,"p":1,"x":511.7,"y":161.2,"t":79,"g":0,"lh":0,"n":[[79,0,511.7,161.2]],"acc":[79]},{"m":6,"b":1.0,"s":2,"p":1,"x":112.6,"y":265.9,"t":79,"g":0,"lh":0,"n":[[50,1,112.6,319.9],[38,1,112.6,335.0],[79,0,112.6,265.9]],"acc":[38,50,79]},{"m":6,"b":1.5,"s":2,"p":1,"x":123.5,"y":272.4,"t":74,"g":0,"lh":0,"n":[[74,0,123.5,272.4]],"acc":[74]},{"m":6,"b":2.5,"s":2,"p":1,"x":139.7,"y":272.4,"t":74,"g":0,"lh":0,"n":[[50,1,139.7,319.9],[38,1,139.7,335.0],[74,0,139.7,272.4]],"acc":[38,50,74]},{"m":6,"b":3.5,"s":2,"p":1,"x":155.9,"y":274.6,"t":72,"g":0,"lh":0,"n":[[72,0,155.9,274.6]],"acc":[72]},{"m":6,"b":4.0,"s":2,"p":1,"x":166.8,"y":278.9,"t":69,"g":0,"lh":0,"n":[[69,0,166.8,278.9]],"acc":[69]},{"m":6,"b":4.5,"s":2,"p":1,"x":177.7,"y":274.6,"t":72,"g":0,"lh":0,"n":[[72,0,177.7,274.6]],"acc":[72]},{"m":7,"b":1.0,"s":2,"p":1,"x":202.0,"y":274.6,"t":72,"g":0,"lh":0,"n":[[48,1,202.0,322.1],[36,1,202.0,337.2],[72,0,202.0,274.6]],"acc":[36,48,72]},{"m":7,"b":2.0,"s":2,"p":1,"x":218.2,"y":274.6,"t":72,"g":0,"lh":0,"n":[[72,0,218.2,274.6]],"acc":[72]},{"m":7,"b":3.0,"s":2,"p":1,"x":234.4,"y":270.2,"t":76,"g":0,"lh":0,"n":[[76,0,234.4,270.2]],"acc":[76]},{"m":7,"b":4.0,"s":2,"p":1,"x":250.6,"y":270.2,"t":76,"g":0,"lh":0,"n":[[76,0,250.6,270.2]],"acc":[76]},{"m":7,"b":4.5,"s":2,"p":1,"x":261.5,"y":270.2,"t":76,"g":0,"lh":0,"n":[[76,0,261.5,270.2]],"acc":[76]},{"m":8,"b":1.0,"s":2,"p":1,"x":281.0,"y":319.9,"t":50,"g":0,"lh":1,"n":[[50,1,281.0,319.9],[38,1,281.0,335.0]],"acc":[38,50]},{"m":8,"b":1.5,"s":2,"p":1,"x":291.8,"y":272.4,"t":74,"g":0,"lh":0,"n":[[74,0,291.8,272.4]],"acc":[74]},{"m":8,"b":2.5,"s":2,"p":1,"x":307.9,"y":272.4,"t":74,"g":0,"lh":0,"n":[[50,1,307.9,319.9],[38,1,307.9,335.0],[74,0,307.9,272.4]],"acc":[38,50,74]},{"m":8,"b":3.5,"s":2,"p":1,"x":324.0,"y":263.8,"t":81,"g":0,"lh":0,"n":[[81,0,324.0,263.8]],"acc":[81]},{"m":8,"b":4.0,"s":2,"p":1,"x":334.8,"y":265.9,"t":79,"g":0,"lh":0,"n":[[79,0,334.8,265.9]],"acc":[79]},{"m":8,"b":4.5,"s":2,"p":1,"x":345.6,"y":268.1,"t":78,"g":0,"lh":0,"n":[[78,0,345.6,268.1]],"acc":[78]},{"m":9,"b":1.0,"s":2,"p":1,"x":369.6,"y":270.2,"t":76,"g":0,"lh":0,"n":[[52,1,369.6,317.8],[40,1,369.6,332.9],[76,0,369.6,270.2]],"acc":[40,52,76]},{"m":9,"b":2.0,"s":2,"p":1,"x":385.7,"y":270.2,"t":76,"g":0,"lh":0,"n":[[76,0,385.7,270.2]],"acc":[76]},{"m":9,"b":3.0,"s":2,"p":1,"x":401.8,"y":265.9,"t":79,"g":0,"lh":0,"n":[[79,0,401.8,265.9]],"acc":[79]},{"m":9,"b":4.0,"s":2,"p":1,"x":417.8,"y":265.9,"t":79,"g":0,"lh":0,"n":[[55,1,417.8,313.4],[43,1,417.8,328.6],[79,0,417.8,265.9]],"acc":[43,55,79]},{"m":10,"b":1.0,"s":2,"p":1,"x":442.6,"y":265.9,"t":79,"g":0,"lh":0,"n":[[50,1,442.6,319.9],[38,1,442.6,335.0],[79,0,442.6,265.9]],"acc":[38,50,79]},{"m":10,"b":1.5,"s":2,"p":1,"x":453.4,"y":272.4,"t":74,"g":0,"lh":0,"n":[[74,0,453.4,272.4]],"acc":[74]},{"m":10,"b":2.5,"s":2,"p":1,"x":469.4,"y":272.4,"t":74,"g":0,"lh":0,"n":[[50,1,469.4,319.9],[38,1,469.4,335.0],[74,0,469.4,272.4]],"acc":[38,50,74]},{"m":10,"b":3.5,"s":2,"p":1,"x":485.5,"y":274.6,"t":72,"g":0,"lh":0,"n":[[72,0,485.5,274.6]],"acc":[72]},{"m":10,"b":4.0,"s":2,"p":1,"x":496.3,"y":278.9,"t":69,"g":0,"lh":0,"n":[[69,0,496.3,278.9]],"acc":[69]},{"m":10,"b":4.5,"s":2,"p":1,"x":507.1,"y":274.6,"t":72,"g":0,"lh":0,"n":[[72,0,507.1,274.6]],"acc":[72]},{"m":11,"b":1.0,"s":3,"p":1,"x":112.6,"y":379.3,"t":72,"g":0,"lh":0,"n":[[48,1,112.6,426.8],[36,1,112.6,442.0],[72,0,112.6,379.3]],"acc":[36,48,72]},{"m":11,"b":2.0,"s":3,"p":1,"x":128.9,"y":379.3,"t":72,"g":0,"lh":0,"n":[[72,0,128.9,379.3]],"acc":[72]},{"m":11,"b":3.0,"s":3,"p":1,"x":145.2,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,145.2,375.0]],"acc":[76]},{"m":11,"b":4.0,"s":3,"p":1,"x":161.5,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,161.5,375.0]],"acc":[76]},{"m":11,"b":4.5,"s":3,"p":1,"x":172.6,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,172.6,375.0]],"acc":[76]},{"m":12,"b":1.0,"s":3,"p":1,"x":192.5,"y":424.7,"t":50,"g":0,"lh":1,"n":[[50,1,192.5,424.7],[38,1,192.5,439.8]],"acc":[38,50]},{"m":12,"b":1.5,"s":3,"p":1,"x":203.5,"y":377.2,"t":74,"g":0,"lh":0,"n":[[74,0,203.5,377.2]],"acc":[74]},{"m":12,"b":2.5,"s":3,"p":1,"x":219.8,"y":377.2,"t":74,"g":0,"lh":0,"n":[[50,1,219.8,424.7],[38,1,219.8,439.8],[74,0,219.8,377.2]],"acc":[38,50,74]},{"m":12,"b":3.5,"s":3,"p":1,"x":236.2,"y":379.3,"t":72,"g":0,"lh":0,"n":[[72,0,236.2,379.3]],"acc":[72]},{"m":12,"b":4.0,"s":3,"p":1,"x":247.2,"y":370.7,"t":79,"g":0,"lh":0,"n":[[79,0,247.2,370.7]],"acc":[79]},{"m":12,"b":4.5,"s":3,"p":1,"x":258.2,"y":372.8,"t":78,"g":0,"lh":0,"n":[[78,0,258.2,372.8]],"acc":[78]},{"m":13,"b":1.0,"s":3,"p":1,"x":282.7,"y":375.0,"t":76,"g":0,"lh":0,"n":[[52,1,282.7,422.5],[40,1,282.7,437.6],[76,0,282.7,375.0]],"acc":[40,52,76]},{"m":13,"b":2.0,"s":3,"p":1,"x":299.0,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,299.0,375.0]],"acc":[76]},{"m":13,"b":3.0,"s":3,"p":1,"x":315.4,"y":370.7,"t":79,"g":0,"lh":0,"n":[[79,0,315.4,370.7]],"acc":[79]},{"m":13,"b":4.0,"s":3,"p":1,"x":331.7,"y":370.7,"t":79,"g":0,"lh":0,"n":[[55,1,331.7,418.2],[43,1,331.7,433.3],[79,0,331.7,370.7]],"acc":[43,55,79]},{"m":13,"b":4.5,"s":3,"p":1,"x":342.7,"y":370.7,"t":79,"g":0,"lh":0,"n":[[79,0,342.7,370.7]],"acc":[79]},{"m":14,"b":1.0,"s":3,"p":1,"x":362.6,"y":370.7,"t":79,"g":0,"lh":0,"n":[[50,1,362.6,424.7],[38,1,362.6,439.8],[79,0,362.6,370.7]],"acc":[38,50,79]},{"m":14,"b":1.5,"s":3,"p":1,"x":373.6,"y":377.2,"t":74,"g":0,"lh":0,"n":[[74,0,373.6,377.2]],"acc":[74]},{"m":14,"b":2.5,"s":3,"p":1,"x":389.8,"y":377.2,"t":74,"g":0,"lh":0,"n":[[50,1,389.8,424.7],[38,1,389.8,439.8],[74,0,389.8,377.2]],"acc":[38,50,74]},{"m":14,"b":3.5,"s":3,"p":1,"x":406.0,"y":379.3,"t":72,"g":0,"lh":0,"n":[[72,0,406.0,379.3]],"acc":[72]},{"m":14,"b":4.0,"s":3,"p":1,"x":416.9,"y":383.6,"t":69,"g":0,"lh":0,"n":[[69,0,416.9,383.6]],"acc":[69]},{"m":14,"b":4.5,"s":3,"p":1,"x":427.8,"y":379.3,"t":72,"g":0,"lh":0,"n":[[72,0,427.8,379.3]],"acc":[72]},{"m":15,"b":1.0,"s":3,"p":1,"x":452.0,"y":379.3,"t":72,"g":0,"lh":0,"n":[[48,1,452.0,426.8],[36,1,452.0,442.0],[72,0,452.0,379.3]],"acc":[36,48,72]},{"m":15,"b":2.0,"s":3,"p":1,"x":468.2,"y":379.3,"t":72,"g":0,"lh":0,"n":[[72,0,468.2,379.3]],"acc":[72]},{"m":15,"b":3.0,"s":3,"p":1,"x":484.4,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,484.4,375.0]],"acc":[76]},{"m":15,"b":4.0,"s":3,"p":1,"x":500.6,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,500.6,375.0]],"acc":[76]},{"m":15,"b":4.5,"s":3,"p":1,"x":511.6,"y":375.0,"t":76,"g":0,"lh":0,"n":[[76,0,511.6,375.0]],"acc":[76]},{"m":16,"b":1.0,"s":4,"p":1,"x":112.6,"y":529.4,"t":50,"g":0,"lh":1,"n":[[50,1,112.6,529.4],[38,1,112.6,544.6]],"acc":[38,50]},{"m":16,"b":1.5,"s":4,"p":1,"x":124.0,"y":481.9,"t":74,"g":0,"lh":0,"n":[[74,0,124.0,481.9]],"acc":[74]},{"m":16,"b":2.5,"s":4,"p":1,"x":140.6,"y":481.9,"t":74,"g":0,"lh":0,"n":[[50,1,140.6,529.4],[38,1,140.6,544.6],[74,0,140.6,481.9]],"acc":[38,50,74]},{"m":16,"b":3.5,"s":4,"p":1,"x":157.3,"y":473.3,"t":81,"g":0,"lh":0,"n":[[81,0,157.3,473.3]],"acc":[81]},{"m":16,"b":4.0,"s":4,"p":1,"x":168.7,"y":475.4,"t":79,"g":0,"lh":0,"n":[[79,0,168.7,475.4]],"acc":[79]},{"m":16,"b":4.5,"s":4,"p":1,"x":180.0,"y":477.6,"t":78,"g":0,"lh":0,"n":[[78,0,180.0,477.6]],"acc":[78]},{"m":17,"b":1.0,"s":4,"p":1,"x":205.0,"y":492.7,"t":66,"g":1,"lh":0,"n":[[66,0,205.0,492.7]],"acc":[66]},{"m":17,"b":1.0,"s":4,"p":1,"x":215.6,"y":492.7,"t":65,"g":1,"lh":0,"n":[[65,0,215.6,492.7]],"acc":[65]},{"m":17,"b":1.0,"s":4,"p":1,"x":222.6,"y":494.9,"t":64,"g":1,"lh":0,"n":[[64,0,222.6,494.9]],"acc":[64]},{"m":17,"b":1.0,"s":4,"p":1,"x":235.2,"y":497.0,"t":63,"g":0,"lh":0,"n":[[63,0,235.2,497.0]],"acc":[63]},{"m":18,"b":1.0,"s":4,"p":1,"x":301.0,"y":494.9,"t":64,"g":0,"lh":0,"n":[[52,1,301.0,527.3],[40,1,301.0,542.4],[64,0,301.0,494.9]],"acc":[40,52,64]},{"m":18,"b":2.0,"s":4,"p":1,"x":317.5,"y":494.9,"t":64,"g":0,"lh":0,"n":[[64,0,317.5,494.9]],"acc":[64]},{"m":18,"b":3.0,"s":4,"p":1,"x":334.1,"y":494.9,"t":64,"g":0,"lh":0,"n":[[64,0,334.1,494.9]],"acc":[64]},{"m":18,"b":4.0,"s":4,"p":1,"x":350.6,"y":490.6,"t":67,"g":0,"lh":0,"n":[[67,0,350.6,490.6]],"acc":[67]},{"m":19,"b":1.0,"s":4,"p":1,"x":376.3,"y":497.0,"t":62,"g":0,"lh":0,"n":[[50,1,376.3,529.4],[38,1,376.3,544.6],[62,0,376.3,497.0]],"acc":[38,50,62]},{"m":19,"b":2.5,"s":4,"p":1,"x":403.4,"y":497.0,"t":62,"g":0,"lh":0,"n":[[62,0,403.4,497.0]],"acc":[62]},{"m":19,"b":4.0,"s":4,"p":1,"x":430.6,"y":488.4,"t":69,"g":0,"lh":0,"n":[[69,0,430.6,488.4]],"acc":[69]},{"m":20,"b":1.0,"s":4,"p":1,"x":456.2,"y":499.2,"t":60,"g":0,"lh":0,"n":[[48,1,456.2,531.6],[36,1,456.2,546.7],[60,0,456.2,499.2]],"acc":[36,48,60]},{"m":20,"b":2.0,"s":4,"p":1,"x":472.8,"y":499.2,"t":60,"g":0,"lh":0,"n":[[60,0,472.8,499.2]],"acc":[60]},{"m":20,"b":3.0,"s":4,"p":1,"x":489.4,"y":499.2,"t":60,"g":0,"lh":0,"n":[[60,0,489.4,499.2]],"acc":[60]},{"m":20,"b":4.0,"s":4,"p":1,"x":505.9,"y":499.2,"t":60,"g":0,"lh":0,"n":[[60,0,505.9,499.2]],"acc":[60]},{"m":21,"b":1.0,"s":5,"p":1,"x":112.6,"y":601.8,"t":62,"g":0,"lh":0,"n":[[50,1,112.6,634.2],[38,1,112.6,649.3],[62,0,112.6,601.8]],"acc":[38,50,62]},{"m":21,"b":2.5,"s":5,"p":1,"x":141.8,"y":601.8,"t":62,"g":0,"lh":0,"n":[[62,0,141.8,601.8]],"acc":[62]},{"m":21,"b":4.0,"s":5,"p":1,"x":171.1,"y":595.3,"t":67,"g":0,"lh":0,"n":[[67,0,171.1,595.3]],"acc":[67]},{"m":22,"b":1.0,"s":5,"p":1,"x":199.0,"y":599.6,"t":64,"g":0,"lh":0,"n":[[52,1,199.0,632.0],[40,1,199.0,647.2],[64,0,199.0,599.6]],"acc":[40,52,64]},{"m":22,"b":2.0,"s":5,"p":1,"x":216.6,"y":599.6,"t":64,"g":0,"lh":0,"n":[[64,0,216.6,599.6]],"acc":[64]},{"m":22,"b":3.0,"s":5,"p":1,"x":234.2,"y":599.6,"t":64,"g":0,"lh":0,"n":[[64,0,234.2,599.6]],"acc":[64]},{"m":22,"b":4.0,"s":5,"p":1,"x":251.9,"y":595.3,"t":67,"g":0,"lh":0,"n":[[67,0,251.9,595.3]],"acc":[67]},{"m":23,"b":1.0,"s":5,"p":1,"x":279.7,"y":601.8,"t":62,"g":0,"lh":0,"n":[[50,1,279.7,634.2],[38,1,279.7,649.3],[62,0,279.7,601.8]],"acc":[38,50,62]},{"m":23,"b":2.5,"s":5,"p":1,"x":309.0,"y":601.8,"t":62,"g":0,"lh":0,"n":[[62,0,309.0,601.8]],"acc":[62]},{"m":23,"b":4.0,"s":5,"p":1,"x":338.3,"y":593.2,"t":69,"g":0,"lh":0,"n":[[69,0,338.3,593.2]],"acc":[69]},{"m":24,"b":1.0,"s":5,"p":1,"x":366.1,"y":604.0,"t":60,"g":0,"lh":0,"n":[[48,1,366.1,636.4],[36,1,366.1,651.5],[60,0,366.1,604.0]],"acc":[36,48,60]},{"m":24,"b":2.0,"s":5,"p":1,"x":383.8,"y":604.0,"t":60,"g":0,"lh":0,"n":[[60,0,383.8,604.0]],"acc":[60]},{"m":24,"b":3.0,"s":5,"p":1,"x":401.4,"y":604.0,"t":60,"g":0,"lh":0,"n":[[60,0,401.4,604.0]],"acc":[60]},{"m":24,"b":4.0,"s":5,"p":1,"x":419.0,"y":604.0,"t":60,"g":0,"lh":0,"n":[[60,0,419.0,604.0]],"acc":[60]},{"m":25,"b":1.0,"s":5,"p":1,"x":446.9,"y":601.8,"t":62,"g":0,"lh":0,"n":[[50,1,446.9,634.2],[38,1,446.9,649.3],[62,0,446.9,601.8]],"acc":[38,50,62]},{"m":25,"b":2.5,"s":5,"p":1,"x":475.9,"y":601.8,"t":62,"g":0,"lh":0,"n":[[62,0,475.9,601.8]],"acc":[62]},{"m":25,"b":4.0,"s":5,"p":1,"x":505.0,"y":595.3,"t":67,"g":0,"lh":0,"n":[[67,0,505.0,595.3]],"acc":[67]},{"m":26,"b":1.0,"s":6,"p":1,"x":112.6,"y":704.4,"t":64,"g":0,"lh":0,"n":[[52,1,112.6,736.8],[40,1,112.6,751.9],[64,0,112.6,704.4]],"acc":[40,52,64]},{"m":26,"b":2.0,"s":6,"p":1,"x":130.4,"y":704.4,"t":64,"g":0,"lh":0,"n":[[64,0,130.4,704.4]],"acc":[64]},{"m":26,"b":3.0,"s":6,"p":1,"x":148.3,"y":704.4,"t":64,"g":0,"lh":0,"n":[[64,0,148.3,704.4]],"acc":[64]},{"m":26,"b":4.0,"s":6,"p":1,"x":166.2,"y":700.1,"t":67,"g":0,"lh":0,"n":[[67,0,166.2,700.1]],"acc":[67]},{"m":27,"b":1.0,"s":6,"p":1,"x":194.5,"y":706.6,"t":62,"g":0,"lh":0,"n":[[50,1,194.5,739.0],[38,1,194.5,754.1],[62,0,194.5,706.6]],"acc":[38,50,62]},{"m":27,"b":2.5,"s":6,"p":1,"x":224.3,"y":706.6,"t":62,"g":0,"lh":0,"n":[[62,0,224.3,706.6]],"acc":[62]},{"m":27,"b":4.0,"s":6,"p":1,"x":254.0,"y":697.9,"t":69,"g":0,"lh":0,"n":[[69,0,254.0,697.9]],"acc":[69]},{"m":28,"b":1.0,"s":6,"p":1,"x":282.4,"y":708.7,"t":60,"g":0,"lh":0,"n":[[48,1,282.4,741.1],[36,1,282.4,756.2],[60,0,282.4,708.7]],"acc":[36,48,60]},{"m":28,"b":2.0,"s":6,"p":1,"x":300.2,"y":708.7,"t":60,"g":0,"lh":0,"n":[[60,0,300.2,708.7]],"acc":[60]},{"m":28,"b":3.0,"s":6,"p":1,"x":318.1,"y":708.7,"t":60,"g":0,"lh":0,"n":[[60,0,318.1,708.7]],"acc":[60]},{"m":28,"b":4.0,"s":6,"p":1,"x":336.0,"y":708.7,"t":60,"g":0,"lh":0,"n":[[60,0,336.0,708.7]],"acc":[60]},{"m":29,"b":1.0,"s":6,"p":1,"x":364.3,"y":706.6,"t":62,"g":0,"lh":0,"n":[[50,1,364.3,739.0],[38,1,364.3,754.1],[62,0,364.3,706.6]],"acc":[38,50,62]},{"m":29,"b":2.5,"s":6,"p":1,"x":393.8,"y":706.6,"t":62,"g":0,"lh":0,"n":[[62,0,393.8,706.6]],"acc":[62]},{"m":29,"b":4.0,"s":6,"p":1,"x":423.4,"y":700.1,"t":67,"g":0,"lh":0,"n":[[67,0,423.4,700.1]],"acc":[67]},{"m":30,"b":1.0,"s":6,"p":1,"x":451.4,"y":704.4,"t":64,"g":0,"lh":0,"n":[[52,1,451.4,736.8],[40,1,451.4,751.9],[64,0,451.4,704.4]],"acc":[40,52,64]},{"m":30,"b":2.0,"s":6,"p":1,"x":469.2,"y":704.4,"t":64,"g":0,"lh":0,"n":[[64,0,469.2,704.4]],"acc":[64]},{"m":30,"b":3.0,"s":6,"p":1,"x":487.0,"y":704.4,"t":64,"g":0,"lh":0,"n":[[64,0,487.0,704.4]],"acc":[64]},{"m":30,"b":4.0,"s":6,"p":1,"x":504.7,"y":700.1,"t":67,"g":0,"lh":0,"n":[[67,0,504.7,700.1]],"acc":[67]},{"m":31,"b":1.0,"s":7,"p":2,"x":112.6,"y":132.5,"t":62,"g":0,"lh":0,"n":[[50,1,112.6,164.9],[38,1,112.6,180.0],[62,0,112.6,132.5]],"acc":[38,50,62]},{"m":31,"b":2.5,"s":7,"p":2,"x":141.1,"y":132.5,"t":62,"g":0,"lh":0,"n":[[62,0,141.1,132.5]],"acc":[62]},{"m":31,"b":4.0,"s":7,"p":2,"x":169.7,"y":123.8,"t":69,"g":0,"lh":0,"n":[[69,0,169.7,123.8]],"acc":[69]},{"m":32,"b":1.0,"s":7,"p":2,"x":196.8,"y":134.6,"t":60,"g":0,"lh":0,"n":[[48,1,196.8,167.0],[36,1,196.8,182.2],[60,0,196.8,134.6]],"acc":[36,48,60]},{"m":32,"b":2.0,"s":7,"p":2,"x":214.1,"y":134.6,"t":60,"g":0,"lh":0,"n":[[60,0,214.1,134.6]],"acc":[60]},{"m":32,"b":3.0,"s":7,"p":2,"x":231.4,"y":134.6,"t":60,"g":0,"lh":0,"n":[[60,0,231.4,134.6]],"acc":[60]},{"m":32,"b":4.0,"s":7,"p":2,"x":248.6,"y":134.6,"t":60,"g":0,"lh":0,"n":[[60,0,248.6,134.6]],"acc":[60]},{"m":33,"b":1.0,"s":7,"p":2,"x":275.8,"y":132.5,"t":62,"g":0,"lh":0,"n":[[50,1,275.8,164.9],[38,1,275.8,180.0],[62,0,275.8,132.5]],"acc":[38,50,62]},{"m":33,"b":2.5,"s":7,"p":2,"x":304.3,"y":117.4,"t":74,"g":0,"lh":0,"n":[[74,0,304.3,117.4]],"acc":[74]},{"m":33,"b":4.0,"s":7,"p":2,"x":332.9,"y":126.0,"t":67,"g":0,"lh":0,"n":[[67,0,332.9,126.0]],"acc":[67]},{"m":34,"b":1.0,"s":7,"p":2,"x":360.0,"y":115.2,"t":76,"g":0,"lh":0,"n":[[52,1,360.0,162.7],[40,1,360.0,177.8],[76,0,360.0,115.2]],"acc":[40,52,76]},{"m":34,"b":2.0,"s":7,"p":2,"x":377.3,"y":115.2,"t":76,"g":0,"lh":0,"n":[[52,1,377.3,162.7],[40,1,377.3,177.8],[76,0,377.3,115.2]],"acc":[40,52,76]},{"m":34,"b":3.0,"s":7,"p":2,"x":394.6,"y":110.9,"t":79,"g":0,"lh":0,"n":[[52,1,394.6,162.7],[40,1,394.6,177.8],[79,0,394.6,110.9]],"acc":[40,52,79]},{"m":34,"b":4.0,"s":7,"p":2,"x":411.8,"y":110.9,"t":79,"g":0,"lh":0,"n":[[55,1,411.8,158.4],[43,1,411.8,173.5],[79,0,411.8,110.9]],"acc":[43,55,79]},{"m":35,"b":1.0,"s":7,"p":2,"x":439.0,"y":110.9,"t":79,"g":0,"lh":0,"n":[[50,1,439.0,164.9],[38,1,439.0,180.0],[79,0,439.0,110.9]],"acc":[38,50,79]},{"m":35,"b":1.5,"s":7,"p":2,"x":451.0,"y":117.4,"t":74,"g":0,"lh":0,"n":[[74,0,451.0,117.4]],"acc":[74]},{"m":35,"b":2.5,"s":7,"p":2,"x":469.7,"y":117.4,"t":74,"g":0,"lh":0,"n":[[50,1,469.7,164.9],[38,1,469.7,180.0],[74,0,469.7,117.4]],"acc":[38,50,74]},{"m":35,"b":3.5,"s":7,"p":2,"x":486.8,"y":119.5,"t":72,"g":0,"lh":0,"n":[[72,0,486.8,119.5]],"acc":[72]},{"m":35,"b":4.0,"s":7,"p":2,"x":498.7,"y":123.8,"t":69,"g":0,"lh":0,"n":[[57,1,498.7,156.2],[45,1,498.7,171.4],[69,0,498.7,123.8]],"acc":[45,57,69]},{"m":35,"b":4.5,"s":7,"p":2,"x":510.6,"y":119.5,"t":72,"g":0,"lh":0,"n":[[72,0,510.6,119.5]],"acc":[72]},{"m":36,"b":1.0,"s":8,"p":2,"x":112.6,"y":234.0,"t":72,"g":0,"lh":0,"n":[[48,1,112.6,281.5],[36,1,112.6,296.6],[72,0,112.6,234.0]],"acc":[36,48,72]},{"m":36,"b":2.0,"s":8,"p":2,"x":129.1,"y":234.0,"t":72,"g":0,"lh":0,"n":[[48,1,129.1,281.5],[36,1,129.1,296.6],[72,0,129.1,234.0]],"acc":[36,48,72]},{"m":36,"b":3.0,"s":8,"p":2,"x":145.7,"y":229.7,"t":76,"g":0,"lh":0,"n":[[48,1,145.7,281.5],[36,1,145.7,296.6],[76,0,145.7,229.7]],"acc":[36,48,76]},{"m":36,"b":4.0,"s":8,"p":2,"x":162.2,"y":229.7,"t":76,"g":0,"lh":0,"n":[[48,1,162.2,281.5],[36,1,162.2,296.6],[76,0,162.2,229.7]],"acc":[36,48,76]},{"m":36,"b":4.5,"s":8,"p":2,"x":173.5,"y":229.7,"t":76,"g":0,"lh":0,"n":[[76,0,173.5,229.7]],"acc":[76]},{"m":37,"b":1.0,"s":8,"p":2,"x":193.9,"y":279.4,"t":50,"g":0,"lh":1,"n":[[50,1,193.9,279.4],[38,1,193.9,294.5]],"acc":[38,50]},{"m":37,"b":1.5,"s":8,"p":2,"x":205.2,"y":231.8,"t":74,"g":0,"lh":0,"n":[[74,0,205.2,231.8]],"acc":[74]},{"m":37,"b":2.5,"s":8,"p":2,"x":222.5,"y":231.8,"t":74,"g":0,"lh":0,"n":[[50,1,222.5,279.4],[38,1,222.5,294.5],[74,0,222.5,231.8]],"acc":[38,50,74]},{"m":37,"b":3.5,"s":8,"p":2,"x":239.0,"y":234.0,"t":72,"g":0,"lh":0,"n":[[72,0,239.0,234.0]],"acc":[72]},{"m":37,"b":4.0,"s":8,"p":2,"x":250.3,"y":225.4,"t":79,"g":0,"lh":0,"n":[[55,1,250.3,272.9],[43,1,250.3,288.0],[79,0,250.3,225.4]],"acc":[43,55,79]},{"m":37,"b":4.5,"s":8,"p":2,"x":261.6,"y":227.5,"t":78,"g":0,"lh":0,"n":[[78,0,261.6,227.5]],"acc":[78]},{"m":38,"b":1.0,"s":8,"p":2,"x":282.0,"y":229.7,"t":76,"g":0,"lh":0,"n":[[52,1,282.0,277.2],[40,1,282.0,292.3],[76,0,282.0,229.7]],"acc":[40,52,76]},{"m":38,"b":2.0,"s":8,"p":2,"x":298.6,"y":229.7,"t":76,"g":0,"lh":0,"n":[[52,1,298.6,277.2],[40,1,298.6,292.3],[76,0,298.6,229.7]],"acc":[40,52,76]},{"m":38,"b":3.0,"s":8,"p":2,"x":315.1,"y":225.4,"t":79,"g":0,"lh":0,"n":[[52,1,315.1,277.2],[40,1,315.1,292.3],[79,0,315.1,225.4]],"acc":[40,52,79]},{"m":38,"b":4.0,"s":8,"p":2,"x":331.7,"y":225.4,"t":79,"g":0,"lh":0,"n":[[55,1,331.7,272.9],[43,1,331.7,288.0],[79,0,331.7,225.4]],"acc":[43,55,79]},{"m":38,"b":4.5,"s":8,"p":2,"x":343.0,"y":225.4,"t":79,"g":0,"lh":0,"n":[[79,0,343.0,225.4]],"acc":[79]},{"m":39,"b":1.0,"s":8,"p":2,"x":363.4,"y":279.4,"t":50,"g":0,"lh":1,"n":[[50,1,363.4,279.4],[38,1,363.4,294.5]],"acc":[38,50]},{"m":39,"b":1.5,"s":8,"p":2,"x":374.6,"y":231.8,"t":74,"g":0,"lh":0,"n":[[74,0,374.6,231.8]],"acc":[74]},{"m":39,"b":2.5,"s":8,"p":2,"x":391.9,"y":231.8,"t":74,"g":0,"lh":0,"n":[[50,1,391.9,279.4],[38,1,391.9,294.5],[74,0,391.9,231.8]],"acc":[38,50,74]},{"m":39,"b":3.5,"s":8,"p":2,"x":408.4,"y":234.0,"t":72,"g":0,"lh":0,"n":[[72,0,408.4,234.0]],"acc":[72]},{"m":39,"b":4.0,"s":8,"p":2,"x":419.5,"y":238.3,"t":69,"g":0,"lh":0,"n":[[57,1,419.5,270.7],[45,1,419.5,285.8],[69,0,419.5,238.3]],"acc":[45,57,69]},{"m":39,"b":4.5,"s":8,"p":2,"x":430.7,"y":234.0,"t":72,"g":0,"lh":0,"n":[[72,0,430.7,234.0]],"acc":[72]},{"m":40,"b":1.0,"s":8,"p":2,"x":450.8,"y":234.0,"t":72,"g":0,"lh":0,"n":[[48,1,450.8,281.5],[36,1,450.8,296.6],[72,0,450.8,234.0]],"acc":[36,48,72]},{"m":40,"b":2.0,"s":8,"p":2,"x":467.3,"y":234.0,"t":72,"g":0,"lh":0,"n":[[48,1,467.3,281.5],[36,1,467.3,296.6],[72,0,467.3,234.0]],"acc":[36,48,72]},{"m":40,"b":3.0,"s":8,"p":2,"x":483.7,"y":229.7,"t":76,"g":0,"lh":0,"n":[[48,1,483.7,281.5],[36,1,483.7,296.6],[76,0,483.7,229.7]],"acc":[36,48,76]},{"m":40,"b":4.0,"s":8,"p":2,"x":500.2,"y":229.7,"t":76,"g":0,"lh":0,"n":[[48,1,500.2,281.5],[36,1,500.2,296.6],[76,0,500.2,229.7]],"acc":[36,48,76]},{"m":40,"b":4.5,"s":8,"p":2,"x":511.3,"y":229.7,"t":76,"g":0,"lh":0,"n":[[76,0,511.3,229.7]],"acc":[76]},{"m":41,"b":1.0,"s":9,"p":2,"x":112.6,"y":393.8,"t":50,"g":0,"lh":1,"n":[[50,1,112.6,393.8],[38,1,112.6,409.0]],"acc":[38,50]},{"m":41,"b":1.5,"s":9,"p":2,"x":123.8,"y":346.3,"t":74,"g":0,"lh":0,"n":[[74,0,123.8,346.3]],"acc":[74]},{"m":41,"b":2.5,"s":9,"p":2,"x":141.1,"y":346.3,"t":74,"g":0,"lh":0,"n":[[50,1,141.1,393.8],[38,1,141.1,409.0],[74,0,141.1,346.3]],"acc":[38,50,74]},{"m":41,"b":3.5,"s":9,"p":2,"x":157.7,"y":337.7,"t":81,"g":0,"lh":0,"n":[[81,0,157.7,337.7]],"acc":[81]},{"m":41,"b":4.0,"s":9,"p":2,"x":169.0,"y":339.8,"t":79,"g":0,"lh":0,"n":[[55,1,169.0,387.4],[43,1,169.0,402.5],[79,0,169.0,339.8]],"acc":[43,55,79]},{"m":41,"b":4.5,"s":9,"p":2,"x":180.2,"y":342.0,"t":78,"g":0,"lh":0,"n":[[78,0,180.2,342.0]],"acc":[78]},{"m":42,"b":1.0,"s":9,"p":2,"x":200.6,"y":344.2,"t":76,"g":0,"lh":0,"n":[[52,1,200.6,391.7],[40,1,200.6,406.8],[76,0,200.6,344.2]],"acc":[40,52,76]},{"m":42,"b":2.0,"s":9,"p":2,"x":217.2,"y":344.2,"t":76,"g":0,"lh":0,"n":[[52,1,217.2,391.7],[40,1,217.2,406.8],[76,0,217.2,344.2]],"acc":[40,52,76]},{"m":42,"b":3.0,"s":9,"p":2,"x":233.8,"y":339.8,"t":79,"g":0,"lh":0,"n":[[52,1,233.8,391.7],[40,1,233.8,406.8],[79,0,233.8,339.8]],"acc":[40,52,79]},{"m":42,"b":4.0,"s":9,"p":2,"x":250.3,"y":339.8,"t":79,"g":0,"lh":0,"n":[[55,1,250.3,387.4],[43,1,250.3,402.5],[79,0,250.3,339.8]],"acc":[43,55,79]},{"m":43,"b":1.0,"s":9,"p":2,"x":276.0,"y":339.8,"t":79,"g":0,"lh":0,"n":[[50,1,276.0,393.8],[38,1,276.0,409.0],[79,0,276.0,339.8]],"acc":[38,50,79]},{"m":43,"b":1.5,"s":9,"p":2,"x":287.3,"y":346.3,"t":74,"g":0,"lh":0,"n":[[74,0,287.3,346.3]],"acc":[74]},{"m":43,"b":2.5,"s":9,"p":2,"x":304.6,"y":346.3,"t":74,"g":0,"lh":0,"n":[[50,1,304.6,393.8],[38,1,304.6,409.0],[74,0,304.6,346.3]],"acc":[38,50,74]},{"m":43,"b":3.5,"s":9,"p":2,"x":321.1,"y":348.5,"t":72,"g":0,"lh":0,"n":[[72,0,321.1,348.5]],"acc":[72]},{"m":43,"b":4.0,"s":9,"p":2,"x":332.4,"y":352.8,"t":69,"g":0,"lh":0,"n":[[57,1,332.4,385.2],[45,1,332.4,400.3],[69,0,332.4,352.8]],"acc":[45,57,69]},{"m":43,"b":4.5,"s":9,"p":2,"x":343.6,"y":348.5,"t":72,"g":0,"lh":0,"n":[[72,0,343.6,348.5]],"acc":[72]},{"m":44,"b":1.0,"s":9,"p":2,"x":363.7,"y":348.5,"t":72,"g":0,"lh":0,"n":[[48,1,363.7,396.0],[36,1,363.7,411.1],[72,0,363.7,348.5]],"acc":[36,48,72]},{"m":44,"b":2.0,"s":9,"p":2,"x":380.2,"y":348.5,"t":72,"g":0,"lh":0,"n":[[48,1,380.2,396.0],[36,1,380.2,411.1],[72,0,380.2,348.5]],"acc":[36,48,72]},{"m":44,"b":3.0,"s":9,"p":2,"x":396.6,"y":344.2,"t":76,"g":0,"lh":0,"n":[[48,1,396.6,396.0],[36,1,396.6,411.1],[76,0,396.6,344.2]],"acc":[36,48,76]},{"m":44,"b":4.0,"s":9,"p":2,"x":413.0,"y":344.2,"t":76,"g":0,"lh":0,"n":[[48,1,413.0,396.0],[36,1,413.0,411.1],[76,0,413.0,344.2]],"acc":[36,48,76]},{"m":44,"b":4.5,"s":9,"p":2,"x":424.2,"y":344.2,"t":76,"g":0,"lh":0,"n":[[76,0,424.2,344.2]],"acc":[76]},{"m":45,"b":1.0,"s":9,"p":2,"x":444.4,"y":393.8,"t":50,"g":0,"lh":1,"n":[[50,1,444.4,393.8],[38,1,444.4,409.0]],"acc":[38,50]},{"m":45,"b":1.5,"s":9,"p":2,"x":455.5,"y":346.3,"t":74,"g":0,"lh":0,"n":[[74,0,455.5,346.3]],"acc":[74]},{"m":45,"b":2.5,"s":9,"p":2,"x":472.6,"y":346.3,"t":74,"g":0,"lh":0,"n":[[50,1,472.6,393.8],[38,1,472.6,409.0],[74,0,472.6,346.3]],"acc":[38,50,74]},{"m":45,"b":3.5,"s":9,"p":2,"x":489.0,"y":348.5,"t":72,"g":0,"lh":0,"n":[[72,0,489.0,348.5]],"acc":[72]},{"m":45,"b":4.0,"s":9,"p":2,"x":500.2,"y":339.8,"t":79,"g":0,"lh":0,"n":[[55,1,500.2,387.4],[43,1,500.2,402.5],[79,0,500.2,339.8]],"acc":[43,55,79]},{"m":45,"b":4.5,"s":9,"p":2,"x":511.3,"y":342.0,"t":78,"g":0,"lh":0,"n":[[78,0,511.3,342.0]],"acc":[78]},{"m":46,"b":1.0,"s":10,"p":2,"x":112.6,"y":458.6,"t":76,"g":0,"lh":0,"n":[[52,1,112.6,506.2],[40,1,112.6,521.3],[76,0,112.6,458.6]],"acc":[40,52,76]},{"m":46,"b":2.0,"s":10,"p":2,"x":129.4,"y":458.6,"t":76,"g":0,"lh":0,"n":[[52,1,129.4,506.2],[40,1,129.4,521.3],[76,0,129.4,458.6]],"acc":[40,52,76]},{"m":46,"b":3.0,"s":10,"p":2,"x":146.2,"y":454.3,"t":79,"g":0,"lh":0,"n":[[52,1,146.2,506.2],[40,1,146.2,521.3],[79,0,146.2,454.3]],"acc":[40,52,79]},{"m":46,"b":4.0,"s":10,"p":2,"x":163.0,"y":454.3,"t":79,"g":0,"lh":0,"n":[[55,1,163.0,501.8],[43,1,163.0,517.0],[79,0,163.0,454.3]],"acc":[43,55,79]},{"m":46,"b":4.5,"s":10,"p":2,"x":174.5,"y":454.3,"t":79,"g":0,"lh":0,"n":[[79,0,174.5,454.3]],"acc":[79]},{"m":47,"b":1.0,"s":10,"p":2,"x":195.4,"y":508.3,"t":50,"g":0,"lh":1,"n":[[50,1,195.4,508.3],[38,1,195.4,523.4]],"acc":[38,50]},{"m":47,"b":1.5,"s":10,"p":2,"x":206.9,"y":460.8,"t":74,"g":0,"lh":0,"n":[[74,0,206.9,460.8]],"acc":[74]},{"m":47,"b":2.5,"s":10,"p":2,"x":224.5,"y":460.8,"t":74,"g":0,"lh":0,"n":[[50,1,224.5,508.3],[38,1,224.5,523.4],[74,0,224.5,460.8]],"acc":[38,50,74]},{"m":47,"b":3.5,"s":10,"p":2,"x":241.2,"y":463.0,"t":72,"g":0,"lh":0,"n":[[72,0,241.2,463.0]],"acc":[72]},{"m":47,"b":4.0,"s":10,"p":2,"x":252.6,"y":467.3,"t":69,"g":0,"lh":0,"n":[[57,1,252.6,499.7],[45,1,252.6,514.8],[69,0,252.6,467.3]],"acc":[45,57,69]},{"m":47,"b":4.5,"s":10,"p":2,"x":264.0,"y":463.0,"t":72,"g":0,"lh":0,"n":[[72,0,264.0,463.0]],"acc":[72]},{"m":48,"b":1.0,"s":10,"p":2,"x":284.6,"y":463.0,"t":72,"g":0,"lh":0,"n":[[48,1,284.6,510.5],[36,1,284.6,525.6],[72,0,284.6,463.0]],"acc":[36,48,72]},{"m":48,"b":2.0,"s":10,"p":2,"x":301.3,"y":463.0,"t":72,"g":0,"lh":0,"n":[[48,1,301.3,510.5],[36,1,301.3,525.6],[72,0,301.3,463.0]],"acc":[36,48,72]},{"m":48,"b":3.0,"s":10,"p":2,"x":318.0,"y":458.6,"t":76,"g":0,"lh":0,"n":[[48,1,318.0,510.5],[36,1,318.0,525.6],[76,0,318.0,458.6]],"acc":[36,48,76]},{"m":48,"b":4.0,"s":10,"p":2,"x":334.7,"y":458.6,"t":76,"g":0,"lh":0,"n":[[48,1,334.7,510.5],[36,1,334.7,525.6],[76,0,334.7,458.6]],"acc":[36,48,76]},{"m":48,"b":4.5,"s":10,"p":2,"x":346.1,"y":458.6,"t":76,"g":0,"lh":0,"n":[[76,0,346.1,458.6]],"acc":[76]},{"m":49,"b":1.0,"s":10,"p":2,"x":366.7,"y":508.3,"t":50,"g":0,"lh":1,"n":[[50,1,366.7,508.3],[38,1,366.7,523.4]],"acc":[38,50]},{"m":49,"b":1.5,"s":10,"p":2,"x":378.1,"y":460.8,"t":74,"g":0,"lh":0,"n":[[74,0,378.1,460.8]],"acc":[74]},{"m":49,"b":2.5,"s":10,"p":2,"x":395.6,"y":460.8,"t":74,"g":0,"lh":0,"n":[[50,1,395.6,508.3],[38,1,395.6,523.4],[74,0,395.6,460.8]],"acc":[38,50,74]},{"m":49,"b":3.5,"s":10,"p":2,"x":412.3,"y":452.2,"t":81,"g":0,"lh":0,"n":[[81,0,412.3,452.2]],"acc":[81]},{"m":49,"b":4.0,"s":10,"p":2,"x":423.7,"y":454.3,"t":79,"g":0,"lh":0,"n":[[55,1,423.7,501.8],[43,1,423.7,517.0],[79,0,423.7,454.3]],"acc":[43,55,79]},{"m":49,"b":4.5,"s":10,"p":2,"x":435.1,"y":456.5,"t":78,"g":0,"lh":0,"n":[[78,0,435.1,456.5]],"acc":[78]},{"m":50,"b":1.0,"s":10,"p":2,"x":455.8,"y":458.6,"t":76,"g":0,"lh":0,"n":[[52,1,455.8,506.2],[40,1,455.8,521.3],[76,0,455.8,458.6]],"acc":[40,52,76]},{"m":50,"b":2.0,"s":10,"p":2,"x":472.4,"y":458.6,"t":76,"g":0,"lh":0,"n":[[76,0,472.4,458.6]],"acc":[76]},{"m":50,"b":3.0,"s":10,"p":2,"x":489.1,"y":454.3,"t":79,"g":0,"lh":0,"n":[[79,0,489.1,454.3]],"acc":[79]},{"m":50,"b":4.0,"s":10,"p":2,"x":505.8,"y":454.3,"t":79,"g":0,"lh":0,"n":[[55,1,505.8,501.8],[43,1,505.8,517.0],[79,0,505.8,454.3]],"acc":[43,55,79]},{"m":51,"b":1.0,"s":11,"p":2,"x":112.6,"y":568.8,"t":79,"g":0,"lh":0,"n":[[50,1,112.6,622.8],[38,1,112.6,637.9],[79,0,112.6,568.8]],"acc":[38,50,79]},{"m":51,"b":1.5,"s":11,"p":2,"x":126.5,"y":575.3,"t":74,"g":0,"lh":0,"n":[[74,0,126.5,575.3]],"acc":[74]},{"m":51,"b":2.5,"s":11,"p":2,"x":145.7,"y":575.3,"t":74,"g":0,"lh":0,"n":[[50,1,145.7,622.8],[38,1,145.7,637.9],[74,0,145.7,575.3]],"acc":[38,50,74]},{"m":51,"b":3.5,"s":11,"p":2,"x":164.9,"y":577.4,"t":72,"g":0,"lh":0,"n":[[72,0,164.9,577.4]],"acc":[72]},{"m":51,"b":4.0,"s":11,"p":2,"x":178.8,"y":581.8,"t":69,"g":0,"lh":0,"n":[[69,0,178.8,581.8]],"acc":[69]},{"m":51,"b":4.5,"s":11,"p":2,"x":192.7,"y":577.4,"t":72,"g":0,"lh":0,"n":[[72,0,192.7,577.4]],"acc":[72]},{"m":52,"b":1.0,"s":11,"p":2,"x":223.0,"y":577.4,"t":72,"g":0,"lh":0,"n":[[48,1,223.0,625.0],[36,1,223.0,640.1],[72,0,223.0,577.4]],"acc":[36,48,72]},{"m":52,"b":2.0,"s":11,"p":2,"x":242.2,"y":577.4,"t":72,"g":0,"lh":0,"n":[[72,0,242.2,577.4]],"acc":[72]},{"m":52,"b":3.0,"s":11,"p":2,"x":261.2,"y":573.1,"t":76,"g":0,"lh":0,"n":[[76,0,261.2,573.1]],"acc":[76]},{"m":52,"b":4.0,"s":11,"p":2,"x":280.3,"y":573.1,"t":76,"g":0,"lh":0,"n":[[76,0,280.3,573.1]],"acc":[76]},{"m":52,"b":4.5,"s":11,"p":2,"x":294.1,"y":573.1,"t":76,"g":0,"lh":0,"n":[[76,0,294.1,573.1]],"acc":[76]},{"m":53,"b":1.0,"s":11,"p":2,"x":319.6,"y":622.8,"t":50,"g":0,"lh":1,"n":[[50,1,319.6,622.8],[38,1,319.6,637.9]],"acc":[38,50]},{"m":53,"b":1.5,"s":11,"p":2,"x":333.4,"y":575.3,"t":74,"g":0,"lh":0,"n":[[74,0,333.4,575.3]],"acc":[74]},{"m":53,"b":2.5,"s":11,"p":2,"x":352.4,"y":575.3,"t":74,"g":0,"lh":0,"n":[[50,1,352.4,622.8],[38,1,352.4,637.9],[74,0,352.4,575.3]],"acc":[38,50,74]},{"m":53,"b":3.5,"s":11,"p":2,"x":371.5,"y":577.4,"t":72,"g":0,"lh":0,"n":[[72,0,371.5,577.4]],"acc":[72]},{"m":53,"b":4.0,"s":11,"p":2,"x":385.3,"y":583.9,"t":67,"g":0,"lh":0,"n":[[67,0,385.3,583.9]],"acc":[67]},{"m":53,"b":4.5,"s":11,"p":2,"x":399.1,"y":568.8,"t":79,"g":0,"lh":0,"n":[[79,0,399.1,568.8]],"acc":[79]},{"m":54,"b":1.0,"s":11,"p":2,"x":429.1,"y":573.1,"t":76,"g":0,"lh":0,"n":[[52,1,429.1,620.6],[40,1,429.1,635.8],[76,0,429.1,573.1]],"acc":[40,52,76]},{"m":54,"b":2.0,"s":11,"p":2,"x":448.2,"y":573.1,"t":76,"g":0,"lh":0,"n":[[76,0,448.2,573.1]],"acc":[76]},{"m":54,"b":2.5,"s":11,"p":2,"x":462.0,"y":571.0,"t":78,"g":0,"lh":0,"n":[[78,0,462.0,571.0]],"acc":[78]},{"m":54,"b":3.0,"s":11,"p":2,"x":475.8,"y":568.8,"t":79,"g":0,"lh":0,"n":[[79,0,475.8,568.8]],"acc":[79]},{"m":54,"b":4.0,"s":11,"p":2,"x":494.9,"y":568.8,"t":79,"g":0,"lh":0,"n":[[55,1,494.9,616.3],[43,1,494.9,631.4],[79,0,494.9,568.8]],"acc":[43,55,79]},{"m":54,"b":4.5,"s":11,"p":2,"x":508.7,"y":568.8,"t":79,"g":0,"lh":0,"n":[[79,0,508.7,568.8]],"acc":[79]},{"m":55,"b":1.0,"s":12,"p":2,"x":112.6,"y":737.3,"t":50,"g":0,"lh":1,"n":[[50,1,112.6,737.3],[38,1,112.6,752.4]],"acc":[38,50]},{"m":55,"b":1.5,"s":12,"p":2,"x":123.1,"y":689.8,"t":74,"g":0,"lh":0,"n":[[74,0,123.1,689.8]],"acc":[74]},{"m":55,"b":2.5,"s":12,"p":2,"x":139.0,"y":689.8,"t":74,"g":0,"lh":0,"n":[[50,1,139.0,737.3],[38,1,139.0,752.4],[74,0,139.0,689.8]],"acc":[38,50,74]},{"m":55,"b":3.5,"s":12,"p":2,"x":154.8,"y":691.9,"t":72,"g":0,"lh":0,"n":[[72,0,154.8,691.9]],"acc":[72]},{"m":55,"b":4.0,"s":12,"p":2,"x":165.4,"y":696.2,"t":69,"g":0,"lh":0,"n":[[69,0,165.4,696.2]],"acc":[69]},{"m":55,"b":4.5,"s":12,"p":2,"x":175.9,"y":691.9,"t":72,"g":0,"lh":0,"n":[[72,0,175.9,691.9]],"acc":[72]},{"m":56,"b":1.0,"s":12,"p":2,"x":199.4,"y":691.9,"t":72,"g":0,"lh":0,"n":[[48,1,199.4,739.4],[36,1,199.4,754.6],[72,0,199.4,691.9]],"acc":[36,48,72]},{"m":56,"b":2.0,"s":12,"p":2,"x":215.3,"y":691.9,"t":72,"g":0,"lh":0,"n":[[72,0,215.3,691.9]],"acc":[72]},{"m":56,"b":2.5,"s":12,"p":2,"x":225.8,"y":687.6,"t":76,"g":0,"lh":0,"n":[[76,0,225.8,687.6]],"acc":[76]},{"m":56,"b":3.0,"s":12,"p":2,"x":236.4,"y":687.6,"t":76,"g":0,"lh":0,"n":[[76,0,236.4,687.6]],"acc":[76]},{"m":56,"b":4.0,"s":12,"p":2,"x":252.2,"y":687.6,"t":76,"g":0,"lh":0,"n":[[76,0,252.2,687.6]],"acc":[76]},{"m":56,"b":4.5,"s":12,"p":2,"x":262.8,"y":687.6,"t":76,"g":0,"lh":0,"n":[[76,0,262.8,687.6]],"acc":[76]},{"m":57,"b":1.0,"s":12,"p":2,"x":281.8,"y":737.3,"t":50,"g":0,"lh":1,"n":[[50,1,281.8,737.3],[38,1,281.8,752.4]],"acc":[38,50]},{"m":57,"b":1.5,"s":12,"p":2,"x":292.3,"y":689.8,"t":74,"g":0,"lh":0,"n":[[74,0,292.3,689.8]],"acc":[74]},{"m":57,"b":2.5,"s":12,"p":2,"x":308.2,"y":689.8,"t":74,"g":0,"lh":0,"n":[[50,1,308.2,737.3],[38,1,308.2,752.4],[74,0,308.2,689.8]],"acc":[38,50,74]},{"m":57,"b":3.5,"s":12,"p":2,"x":324.0,"y":681.1,"t":81,"g":0,"lh":0,"n":[[81,0,324.0,681.1]],"acc":[81]},{"m":57,"b":4.0,"s":12,"p":2,"x":334.6,"y":683.3,"t":79,"g":0,"lh":0,"n":[[55,1,334.6,730.8],[43,1,334.6,745.9],[79,0,334.6,683.3]],"acc":[43,55,79]},{"m":57,"b":4.5,"s":12,"p":2,"x":345.1,"y":685.4,"t":78,"g":0,"lh":0,"n":[[78,0,345.1,685.4]],"acc":[78]},{"m":58,"b":1.0,"s":12,"p":2,"x":364.1,"y":687.6,"t":76,"g":0,"lh":0,"n":[[76,0,364.1,687.6]],"acc":[76]}],"sys":[{"t":163.3,"b":223.8},{"t":268.1,"b":328.6},{"t":372.8,"b":433.3},{"t":477.6,"b":538.1},{"t":582.4,"b":642.8},{"t":687.1,"b":747.6},{"t":113.0,"b":173.5},{"t":227.5,"b":288.0},{"t":342.0,"b":402.5},{"t":456.5,"b":517.0},{"t":571.0,"b":631.4},{"t":685.4,"b":745.9}]}</script>
 <script>
 (function(){
-  'use strict';
+'use strict';
+var DATA = JSON.parse(document.getElementById('clg-data').textContent);
+var STEPS = DATA.steps, SYS = DATA.sys;
+var CX0 = 55, CY0 = 40, CW = 485, CH = 760;      // crop box of sheets/sheet_p*.png in PDF points
+var PC_SOL = ['도','도#','레','레#','미','파','파#','솔','솔#','라','라#','시'];
+var PC_EN  = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+function pc(m){ return ((Math.round(m) % 12) + 12) % 12; }
+function nm(m){ m = Math.round(m); return PC_EN[pc(m)] + (Math.floor(m / 12) - 1); }
+function ko(m){ m = Math.round(m); return PC_SOL[pc(m)] + (Math.floor(m / 12) - 1); }
 
-  /* ───────────── 데이터 ───────────── */
-  var SECTIONS = [
-    { id:'sec1', chip:'1~16', name:'인트로 · 메인', range:'1~16마디',
-      tip:'사장조(♯파) 조표! 왼손은 낮은 옥타브를 길게(점2분·온음표) 잡았다가 마디 끝에 한 번 더 톡, 오른손은 4분음표 중심에 마디 끝 8분음표 묶음(♪♪♪)만 또박또박!',
-      strips:[ ['sheets/p1_m01-05.png','1~5마디'], ['sheets/p1_m06-10.png','6~10마디'], ['sheets/p1_m11-15.png','11~15마디'], ['sheets/p1_m16.png','16마디'] ] },
-    { id:'sec2', chip:'17 꾸밈음', name:'전환 · 꾸밈음', range:'17마디',
-      tip:'17마디는 왼손이 온쉼표(쉬는 마디)! 오른손만 파♯–파♮–미–레♯로 반음씩 빠르게 굴러 내려오는 32분음표 꾸밈음 → 긴 레♯(온음표)로 착지해요. 아주 느리게 반복해 손에 새긴 뒤 템포를 올리세요.',
-      strips:[ ['sheets/p1_m17.png','17마디'] ] },
-    { id:'sec3', chip:'18~33', name:'브리지 (쉬움)', range:'18~33마디',
-      tip:'브리지 — 제일 쉬워요! 왼손은 낮은 옥타브 온음표 하나로 4박을 꽉 채우고, 오른손은 4분음표 반복과 ‘쿵–쉬–쿵–쉬–쿵’(8분 쉼표가 끼어든 리듬)이 번갈아 나와요.',
-      strips:[ ['sheets/p1_m18-20.png','18~20마디'], ['sheets/p1_m21-25.png','21~25마디'], ['sheets/p1_m26-30.png','26~30마디'], ['sheets/p2_m31-33.png','31~33마디'] ] },
-    { id:'sec4', chip:'34~49', name:'드롭 (하이라이트)', range:'34~49마디',
-      tip:'드롭! 오른손 멜로디는 1~16마디와 거의 같고 왼손만 낮은 옥타브 4분음표로 바뀌어요. ‘쿵쿵쿵쿵’(34·36·38…)과 ‘쿵–쉬–쿵–쉬–쿵’(35·37·39…)이 번갈아 나오는 게 포인트!',
-      strips:[ ['sheets/p2_m34-35.png','34~35마디'], ['sheets/p2_m36-40.png','36~40마디'], ['sheets/p2_m41-45.png','41~45마디'], ['sheets/p2_m46-49.png','46~49마디'] ] },
-    { id:'sec5', chip:'50~58', name:'아웃트로', range:'50~58마디',
-      tip:'아웃트로 — 왼손이 다시 길게(점2분·온음표)로 돌아와요. 55마디부터는 앞에서 나온 8분음표 리듬이 다시 나오고, 마지막 58마디는 음 하나 + 쉼표로 깔끔하게 끝!',
-      strips:[ ['sheets/p2_m50.png','50마디'], ['sheets/p2_m51-54.png','51~54마디'], ['sheets/p2_m55-58.png','55~58마디'] ] }
-  ];
-  var ALL_SEC = { id:'all', chip:'전체', name:'전체 악보', range:'1~58마디',
-    tip:'사장조(♯파) · 4/4 · ♩=170. 헷갈리는 구간을 위 탭에서 골라 좁혀서 반복하고, 왼손이 손에 붙으면 170까지 올려 보세요.' };
+var $ = function(id){ return document.getElementById(id); };
+var stage = $('stage'), bar = $('bar');
+var pageEls = [].slice.call(document.querySelectorAll('.page'));
+var curs = [$('cur1'), $('cur2')];
+var faces = { idle: $('faceIdle'), wait: $('faceWait'), done: $('faceDone') };
+var chip = $('chip'), chipKo = $('chipKo'), chipEn = $('chipEn'), heardEl = $('heard'), micNote = $('micNote');
 
-  var K = {
-    lastBpm:'clg_last_bpm',
-    count:'clg_practice_count',
-    done:function(n){ return 'clg_done_sec' + n; },
-    best:function(n){ return 'clg_best_bpm_sec' + n; }
-  };
-  var SS_SEC = 'clg_section', SS_LABELS = 'clg_labels';
-  var LABEL_MODES = ['doremi', 'cdefg', 'none'];
-  var LABEL_NAME = { doremi:'도레미', cdefg:'CDEFG', none:'숨김' };
+/* ───────────── state ───────────── */
+var mode = 'idle';           // idle | wait | done
+var idx = 0;
+var stream = null, srcNode = null, analyser = null, tbuf = null;
+var actx = null, master = null;
+var rafId = 0, lastTs = 0;
+var lastRms = 0, lastDetMidi = -1;
+var matchMs = 0, lockUntil = 0, needRelease = false, relMs = 0, matchedClass = -1, rmsAtMatch = 0, matchAt = 0;
+var hitTimer = 0, heardClr = 0;
+var voiceCount = 0;
+var GATE = 0.008;
 
-  /* ───────────── 저장소 (읽기/쓰기 안전 래퍼) ───────────── */
-  function lsGet(k){ try { return window.localStorage.getItem(k); } catch(e){ return null; } }
-  function lsSet(k,v){ try { window.localStorage.setItem(k, String(v)); } catch(e){} }
-  function ssGet(k){ try { return window.sessionStorage.getItem(k); } catch(e){ return null; } }
-  function ssSet(k,v){ try { window.sessionStorage.setItem(k, String(v)); } catch(e){} }
-  function $(s){ return document.querySelector(s); }
-  function $all(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); }
+function setFace(name){
+  for (var k in faces) faces[k].hidden = (k !== name);
+}
 
-  /* ───────────── 상태 ───────────── */
-  var state = { sec:'sec1', bpm:100, count:0, done:{1:false,2:false,3:false,4:false,5:false}, best:{1:0,2:0,3:0,4:0,5:0}, labels:'doremi' };
+/* ───────────── cursor & sheet ───────────── */
+function pxX(x){ return ((x - CX0) / CW * 100).toFixed(3) + '%'; }
+function pxY(y){ return ((y - CY0) / CH * 100).toFixed(3) + '%'; }
 
-  function secNum(id){ return id === 'all' ? 0 : parseInt(id.slice(3), 10); }
-  function secById(id){ if(id === 'all') return ALL_SEC; for(var i=0;i<SECTIONS.length;i++){ if(SECTIONS[i].id===id) return SECTIONS[i]; } return SECTIONS[0]; }
+function setCursor(st){
+  var pg = st.p - 1;
+  for (var i = 0; i < 2; i++) if (i !== pg) curs[i].hidden = true;
+  var c = curs[pg];
+  c.hidden = false;
+  var s = SYS[st.s - 1];
+  var line = c.querySelector('.cline');
+  var top = s.t - 10, bot = s.b + 10;
+  line.style.left = pxX(st.x + 2.2);
+  line.style.top = pxY(top);
+  line.style.height = ((bot - top) / CH * 100).toFixed(3) + '%';
+  var old = c.querySelectorAll('.ring');
+  for (var j = 0; j < old.length; j++) old[j].remove();
+  st.n.forEach(function(n){
+    var r = document.createElement('i');
+    r.className = 'ring' + (n[1] === 1 ? ' lh' : '');
+    r.style.left = pxX(n[2] + 2.2);
+    r.style.top = pxY(n[3]);
+    c.appendChild(r);
+  });
+}
 
-  var chipsEl = $('#chips'), paperEl = $('#paper'), paperWrap = $('#paperWrap');
+function scrollToStep(st, force){
+  var pageEl = pageEls[st.p - 1];
+  var sr = stage.getBoundingClientRect(), pr = pageEl.getBoundingClientRect();
+  var yAbs = pr.top - sr.top + stage.scrollTop + (st.y - CY0) / CH * pr.height;
+  var rel = (yAbs - stage.scrollTop) / stage.clientHeight;
+  if (force || rel < 0.10 || rel > 0.78) {
+    var target = Math.max(0, Math.min(stage.scrollHeight - stage.clientHeight, yAbs - stage.clientHeight * 0.40));
+    try { stage.scrollTo({ top: target, behavior: 'smooth' }); } catch (e) { stage.scrollTop = target; }
+  }
+}
 
-  /* ───────────── 구간 탭 ───────────── */
-  function renderChips(){
-    chipsEl.innerHTML = '';
-    var items = [ALL_SEC].concat(SECTIONS);
-    items.forEach(function(sec){
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'chip'; b.setAttribute('role','tab');
-      b.dataset.sec = sec.id;
-      b.textContent = sec.chip;
-      var sel = (sec.id === state.sec);
-      b.setAttribute('aria-selected', sel ? 'true' : 'false');
-      var n = secNum(sec.id);
-      if (n && state.done[n]) b.dataset.done = '1';
-      b.addEventListener('click', function(){ selectSection(sec.id, true); });
-      chipsEl.appendChild(b);
-      if (sel) chipToCenter(b, false);
+function showStep(i, force){
+  var st = STEPS[i];
+  setCursor(st);
+  chipKo.textContent = ko(st.t);
+  chipEn.textContent = nm(st.t);
+  chip.classList.toggle('lh', !!st.lh);
+  scrollToStep(st, force);
+}
+
+/* ───────────── piano synth (Web Audio) ───────────── */
+function ensureAudio(){
+  if (!actx) {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC();
+    master = actx.createGain();
+    master.gain.value = 0.9;
+    master.connect(actx.destination);
+  }
+  if (actx.state === 'suspended') { actx.resume(); }
+  return actx;
+}
+
+function pianoVoice(freq, t0, dur, vol){
+  voiceCount++;
+  var g = actx.createGain();
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(vol * 0.42, t0 + 0.22);
+  g.gain.exponentialRampToValueAtTime(vol * 0.12, t0 + Math.min(0.9, dur * 0.6));
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  var parts = [[1, 1], [2, 0.42], [3, 0.2], [4, 0.11], [5, 0.055], [6, 0.03]];
+  for (var i = 0; i < parts.length; i++) {
+    var h = parts[i][0], a = parts[i][1];
+    var f = freq * h;
+    if (f > 9000) continue;
+    var o = actx.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f * (1 + (h > 1 ? 0.00035 * h : 0));
+    var og = actx.createGain();
+    og.gain.value = a;
+    o.connect(og); og.connect(g);
+    o.start(t0); o.stop(t0 + dur + 0.05);
+  }
+  var lp = actx.createBiquadFilter();
+  lp.type = 'lowpass';
+  lp.frequency.value = Math.min(5600, Math.max(2000, freq * 7));
+  lp.Q.value = 0.4;
+  g.connect(lp);
+  var out = lp;
+  if (actx.createStereoPanner) {
+    var p = actx.createStereoPanner();
+    p.pan.value = Math.random() * 0.3 - 0.15;
+    lp.connect(p); out = p;
+  }
+  out.connect(master);
+}
+
+function playStep(st){
+  ensureAudio();
+  var t0 = actx.currentTime + 0.04;
+  var dur = st.g ? 0.5 : 1.7;
+  st.n.forEach(function(n){
+    var m = n[0];
+    var f = 440 * Math.pow(2, (m - 69) / 12);
+    var vol = (m === st.t) ? 0.24 : (n[1] === 1 ? 0.12 : 0.2);
+    if (m < 55) vol *= 1.15;
+    pianoVoice(f, t0, dur, vol);
+  });
+}
+
+/* ───────────── pitch detection: YIN ───────────── */
+var yinCm = new Float32Array(1200);
+function yin(buf, sr){
+  var N = buf.length, W = N >> 1;
+  var minTau = Math.max(2, Math.floor(sr / 1400));
+  var maxTau = Math.min(W - 1, Math.floor(sr / 60));
+  var d = new Float32Array(maxTau + 1);
+  var tau, j;
+  for (tau = minTau; tau <= maxTau; tau++) {
+    var sum = 0;
+    for (j = 0; j < W; j++) { var diff = buf[j] - buf[j + tau]; sum += diff * diff; }
+    d[tau] = sum;
+  }
+  var cm = yinCm;
+  cm[0] = 1;
+  var running = 0;
+  for (tau = 1; tau <= maxTau; tau++) {
+    running += d[tau];
+    cm[tau] = (tau >= minTau && running > 0) ? (d[tau] * tau / running) : 1;
+  }
+  var TH = 0.16, tauStar = -1;
+  for (tau = minTau; tau < maxTau; tau++) {
+    if (cm[tau] < TH) {
+      while (tau + 1 < maxTau && cm[tau + 1] < cm[tau]) tau++;
+      tauStar = tau;
+      break;
+    }
+  }
+  if (tauStar < 0) {
+    var best = 1e9, bi = -1;
+    for (tau = minTau; tau < maxTau; tau++) if (cm[tau] < best) { best = cm[tau]; bi = tau; }
+    if (bi < 0 || best > 0.32) return null;
+    tauStar = bi;
+  }
+  var conf = Math.max(0, Math.min(1, 1 - cm[tauStar]));
+  var t = tauStar;
+  if (tauStar > minTau && tauStar < maxTau) {
+    var a = cm[tauStar - 1], b = cm[tauStar], c = cm[tauStar + 1];
+    var den = a - 2 * b + c;
+    if (Math.abs(den) > 1e-12) t = tauStar + 0.5 * (a - c) / den;
+  }
+  var f0 = sr / t;
+  if (!(f0 > 55 && f0 < 1700)) return null;
+  return { freq: f0, midi: 69 + 12 * Math.log2(f0 / 440), conf: conf };
+}
+
+function matchesTarget(st, midi){
+  var acc = st.acc;
+  for (var i = 0; i < acc.length; i++) {
+    var a = acc[i];
+    if (Math.abs(midi - a) <= 0.55) return true;              // exact pitch (±55 cents)
+    if (pc(midi) === pc(a) && Math.abs(midi - a) <= 24.6) return true; // octave-friendly chroma
+  }
+  return false;
+}
+
+/* ───────────── mic + wait mode ───────────── */
+function setHeard(text, cls){
+  heardEl.textContent = text;
+  heardEl.className = 'heard' + (cls ? ' ' + cls : '');
+}
+
+function requestMic(){
+  var p = null;
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no mediaDevices');
+    p = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false, channelCount: 1 } });
+  } catch (e) { p = Promise.reject(e); }
+  p.then(function(s){
+      if (mode !== 'wait') { s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      stream = s;
+      srcNode = actx.createMediaStreamSource(s);
+      analyser = actx.createAnalyser();
+      analyser.fftSize = 4096;
+      analyser.smoothingTimeConstant = 0;
+      srcNode.connect(analyser);            // analysis only – never routed to speakers
+      tbuf = new Float32Array(analyser.fftSize);
+      micNote.hidden = true;
+      lastTs = 0; matchMs = 0; relMs = 0;
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(loop);
+    })
+    .catch(function(){
+      if (mode !== 'wait') return;
+      micNote.textContent = '마이크 권한 없음 — →로 넘기기';
+      micNote.hidden = false;
+      setHeard('·', '');
     });
+}
+
+function start(){
+  if (mode === 'wait') return;
+  ensureAudio();
+  mode = 'wait';
+  idx = 0;
+  matchMs = 0; lockUntil = 0; needRelease = false; relMs = 0; matchedClass = -1;
+  setFace('wait');
+  micNote.hidden = true;
+  setHeard('·', '');
+  showStep(0, true);
+  requestMic();
+}
+
+function releaseMic(){
+  cancelAnimationFrame(rafId);
+  if (stream) { stream.getTracks().forEach(function(t){ t.stop(); }); stream = null; }
+  try { if (srcNode) srcNode.disconnect(); } catch (e) {}
+  try { if (analyser) analyser.disconnect(); } catch (e) {}
+  srcNode = null; analyser = null; tbuf = null;
+}
+
+function stopAll(){
+  mode = 'idle';
+  releaseMic();
+  for (var i = 0; i < 2; i++) { curs[i].hidden = true; curs[i].classList.remove('hit'); }
+  bar.classList.remove('ok');
+  setFace('idle');
+  setHeard('·', '');
+  try { stage.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { stage.scrollTop = 0; }
+}
+
+function finish(){
+  releaseMic();
+  mode = 'done';
+  setFace('done');
+  clearTimeout(hitTimer);
+  for (var i = 0; i < 2; i++) curs[i].classList.remove('hit');
+  bar.classList.remove('ok');
+}
+
+function advance(ni, matchedCls){
+  if (ni >= STEPS.length) { finish(); return; }
+  var prevIdx = idx;
+  idx = ni;
+  showStep(idx);
+  var now = performance.now();
+  lockUntil = now + 180;
+  matchMs = 0;
+  if (matchedCls >= 0) {
+    var nx = STEPS[idx];
+    needRelease = false;
+    for (var i = 0; i < nx.acc.length; i++) if (pc(nx.acc[i]) === matchedCls) needRelease = true;
+    relMs = 0;
+  } else {
+    needRelease = false;
   }
-  function chipToCenter(btn, smooth){
-    var target = btn.offsetLeft - (chipsEl.clientWidth - btn.offsetWidth)/2;
-    target = Math.max(0, target);
-    if (chipsEl.scrollTo) { try { chipsEl.scrollTo({ left: target, behavior: smooth ? 'smooth' : 'auto' }); } catch(e){ chipsEl.scrollLeft = target; } }
-    else chipsEl.scrollLeft = target;
+  // if the new step sits on the other page, make sure the scroll accounts for it
+  if (STEPS[prevIdx].p !== STEPS[idx].p) scrollToStep(STEPS[idx], true);
+}
+
+function hit(){
+  var st = STEPS[idx];
+  var cls = pc(lastDetMidi);
+  matchedClass = cls;
+  rmsAtMatch = lastRms; matchAt = performance.now();
+  var c = curs[st.p - 1];
+  c.classList.remove('hit'); void c.offsetWidth; c.classList.add('hit');
+  bar.classList.remove('ok'); void bar.offsetWidth; bar.classList.add('ok');
+  setHeard('✓', 'ok');
+  clearTimeout(hitTimer);
+  hitTimer = setTimeout(function(){
+    c.classList.remove('hit'); bar.classList.remove('ok');
+    if (mode === 'wait') setHeard('·', '');
+  }, 420);
+  advance(idx + 1, cls);
+}
+
+function onQuiet(dt){
+  if (heardEl.className.indexOf('ok') < 0) setHeard('·', '');
+  if (needRelease) {
+    relMs += dt;
+    if (relMs >= 70) needRelease = false;
   }
+  matchMs = Math.max(0, matchMs - dt);
+}
 
-  function selectSection(id, save){
-    if (!(id === 'all' || SECTIONS.some(function(s){ return s.id === id; }))) return;
-    state.sec = id;
-    if (save) ssSet(SS_SEC, id);
-    renderChips(); renderSheet(); renderTip(); updatePractice();
+function loop(ts){
+  if (mode !== 'wait' || !analyser) return;
+  rafId = requestAnimationFrame(loop);
+  if (!lastTs) lastTs = ts;
+  if (ts - lastTs < 42) return;
+  var dt = ts - lastTs; lastTs = ts;
+  analyser.getFloatTimeDomainData(tbuf);
+  var sum = 0, peak = 0;
+  for (var i = 0; i < tbuf.length; i++) {
+    var v = tbuf[i]; sum += v * v;
+    var av = v < 0 ? -v : v; if (av > peak) peak = av;
   }
-
-  /* ───────────── 악보 스탠드 ───────────── */
-  function stripKey(img, cap){ return img + '|' + cap; }
-
-  function makeStrip(img, cap){
-    var btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'strip'; btn.dataset.img = img; btn.dataset.cap = cap;
-    btn.setAttribute('aria-label', cap + ' 악보를 크게 보기');
-    var c = document.createElement('span'); c.className = 'strip-cap';
-    var t = document.createElement('span'); t.textContent = cap;
-    var hint = document.createElement('i'); hint.textContent = '탭해서 크게';
-    c.appendChild(t); c.appendChild(hint);
-    var im = document.createElement('img');
-    im.src = img; im.alt = 'Can’t Let Go 악보 ' + cap; im.decoding = 'async'; im.draggable = false;
-    btn.appendChild(c); btn.appendChild(im);
-    btn.addEventListener('click', function(){ openViewerByStrip(img, cap); });
-    return btn;
+  var rms = Math.sqrt(sum / tbuf.length);
+  lastRms = rms;
+  if (rms < GATE || peak < 0.02) { onQuiet(dt); return; }
+  var r = yin(tbuf, actx.sampleRate);
+  if (!r) { onQuiet(dt); return; }
+  lastDetMidi = r.midi;
+  var now = performance.now();
+  var st = STEPS[idx];
+  if (!st) return;
+  var ok = r.conf >= 0.8 && matchesTarget(st, r.midi);
+  if (heardEl.className.indexOf('ok') < 0) setHeard(nm(r.midi), r.conf >= 0.8 ? 'on' : '');
+  if (needRelease && now > matchAt + 160) {
+    if (pc(r.midi) !== matchedClass) relMs += dt;
+    else if (now > lockUntil && rms > rmsAtMatch * 1.5 + 0.01) relMs += dt;   // re-struck same key
+    else relMs = 0;
+    if (relMs >= 60) needRelease = false;
+    if (now - matchAt > 1600) needRelease = false;
   }
-
-  function currentStripList(){
-    if (state.sec === 'all'){
-      var out = [];
-      SECTIONS.forEach(function(s){ s.strips.forEach(function(st){ out.push({ img:st[0], cap:st[1] }); }); });
-      return out;
-    }
-    var sec = secById(state.sec);
-    return sec.strips.map(function(st){ return { img:st[0], cap:st[1] }; });
+  if (now < lockUntil || needRelease) { matchMs = 0; return; }
+  if (ok) {
+    matchMs += dt;
+    if (matchMs >= 70) hit();
+  } else {
+    matchMs = Math.max(0, matchMs - dt);
   }
+}
 
-  function renderSheet(){
-    paperEl.innerHTML = '';
-    if (state.sec === 'all'){
-      SECTIONS.forEach(function(sec){
-        var d = document.createElement('div'); d.className = 'paper-div';
-        var sp = document.createElement('span'); sp.textContent = sec.name;
-        var em = document.createElement('em'); em.textContent = sec.range;
-        d.appendChild(sp); d.appendChild(em);
-        paperEl.appendChild(d);
-        sec.strips.forEach(function(st){ paperEl.appendChild(makeStrip(st[0], st[1])); });
-      });
-    } else {
-      var sec2 = secById(state.sec);
-      sec2.strips.forEach(function(st){ paperEl.appendChild(makeStrip(st[0], st[1])); });
-    }
-    paperWrap.scrollTop = 0;
-  }
+/* ───────────── fullscreen zoom viewer ───────────── */
+var viewer = $('viewer'), vimg = $('vimg'), vstage = $('vstage'), vPgLabel = $('vPg');
+var v = { p: 1, s: 1, r: 0, x: 0, y: 0 };
+function applyV(){
+  vimg.src = v.p === 1 ? 'sheets/sheet_p1.png' : 'sheets/sheet_p2.png';
+  vimg.style.transform = 'translate(' + v.x + 'px,' + v.y + 'px) rotate(' + v.r + 'deg) scale(' + v.s + ')';
+  vimg.style.maxHeight = (v.r % 180 === 90) ? '92vw' : '100%';
+  vPgLabel.textContent = v.p + '/2';
+}
+function openViewer(p){
+  v = { p: p, s: 1, r: 0, x: 0, y: 0 };
+  viewer.hidden = false;
+  applyV();
+}
+$('vClose').addEventListener('click', function(){ viewer.hidden = true; });
+$('vIn').addEventListener('click', function(){ v.s = Math.min(4, v.s * 1.33); applyV(); });
+$('vOut').addEventListener('click', function(){ v.s = Math.max(1, v.s / 1.33); if (v.s === 1) { v.x = 0; v.y = 0; } applyV(); });
+$('vRot').addEventListener('click', function(){ v.r = (v.r + 90) % 360; v.x = 0; v.y = 0; applyV(); });
+$('vPgBtn').addEventListener('click', function(){ v.p = v.p === 1 ? 2 : 1; v.s = 1; v.r = 0; v.x = 0; v.y = 0; applyV(); });
+var drag = null;
+vstage.addEventListener('pointerdown', function(e){
+  drag = { x: e.clientX, y: e.clientY, ox: v.x, oy: v.y };
+  try { vstage.setPointerCapture(e.pointerId); } catch (err) {}
+});
+vstage.addEventListener('pointermove', function(e){
+  if (!drag) return;
+  v.x = drag.ox + (e.clientX - drag.x);
+  v.y = drag.oy + (e.clientY - drag.y);
+  applyV();
+});
+function endDrag(){ drag = null; }
+vstage.addEventListener('pointerup', endDrag);
+vstage.addEventListener('pointercancel', endDrag);
 
-  function renderTip(){
-    var sec = secById(state.sec);
-    $('#secName').textContent = sec.name;
-    $('#secRange').textContent = sec.range;
-    $('#tipText').textContent = sec.tip;
-  }
+pageEls.forEach(function(el){
+  el.addEventListener('click', function(){ openViewer(parseInt(el.getAttribute('data-p'), 10)); });
+});
 
-  /* ───────────── 연습 기록 ───────────── */
-  var progNum = $('#progNum'), segs = $all('.progseg'), pActions = $('#pActions'),
-      doneBtn = $('#doneBtn'), doneLabel = $('#doneLabel'), bestBox = $('#bestBox'), bestVal = $('#bestVal'),
-      recordBtn = $('#recordBtn');
+/* ───────────── buttons ───────────── */
+$('startBtn').addEventListener('click', start);
+$('againBtn').addEventListener('click', start);
+$('stopBtn').addEventListener('click', stopAll);
+$('skipBtn').addEventListener('click', function(){ if (mode === 'wait') advance(idx + 1, -1); });
+$('listenBtn').addEventListener('click', function(){ if (mode === 'wait') playStep(STEPS[idx]); });
 
-  function updatePractice(){
-    var doneCount = 0;
-    for (var i=1;i<=5;i++){ if (state.done[i]) doneCount++; }
-    progNum.textContent = String(doneCount);
-    segs.forEach(function(seg, idx){ seg.classList.toggle('on', !!state.done[idx+1]); });
+/* preload the second sheet so page 2 is instant */
+(function(){ var im = new Image(); im.src = 'sheets/sheet_p2.png'; })();
 
-    var n = secNum(state.sec);
-    var sec = secById(state.sec);
-    if (!n){
-      $('#pSecName').textContent = '위에서 구간을 고르면 그 구간의 완료 체크와 최고 BPM을 남길 수 있어요.';
-      pActions.hidden = true;
-      return;
-    }
-    pActions.hidden = false;
-    $('#pSecName').textContent = '지금 구간 · ' + sec.name + ' (' + sec.range + ')';
-
-    var d = !!state.done[n], b = state.best[n] || 0;
-    doneBtn.setAttribute('aria-pressed', d ? 'true' : 'false');
-    doneLabel.textContent = d ? '연습 완료!' : '연습 완료로 표시';
-    bestVal.textContent = b ? String(b) : '—';
-    bestBox.classList.toggle('none', !b);
-
-    if (!b || state.bpm > b){
-      recordBtn.disabled = false;
-      recordBtn.innerHTML = '지금 <b>' + state.bpm + '</b> BPM 기록하기';
-    } else {
-      recordBtn.disabled = true;
-      recordBtn.innerHTML = '최고 기록 유지 중 · <b>' + b + '</b> BPM';
-    }
-  }
-
-  doneBtn.addEventListener('click', function(){
-    var n = secNum(state.sec); if (!n) return;
-    state.done[n] = !state.done[n];
-    lsSet(K.done(n), state.done[n] ? '1' : '0');
-    renderChips(); updatePractice();
+/* service worker (offline PWA) */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
   });
-  recordBtn.addEventListener('click', function(){
-    var n = secNum(state.sec); if (!n || recordBtn.disabled) return;
-    if (state.bpm > (state.best[n] || 0)){
-      state.best[n] = state.bpm;
-      lsSet(K.best(n), String(state.bpm));
-      updatePractice();
-    }
-  });
+}
 
-  /* ───────────── 오디오 (AudioContext 안전 확인) ───────────── */
-  var AC = window.AudioContext || window.webkitAudioContext;
-  var audioCtx = null, audioBus = null;
-  function ensureAudio(){
-    if (!AC) return null;
-    if (!audioCtx){
-      try {
-        audioCtx = new AC();
-        audioBus = audioCtx.createGain();
-        audioBus.gain.value = 0.9;
-        audioBus.connect(audioCtx.destination);
-      } catch(e){ audioCtx = null; audioBus = null; return null; }
-    }
-    if (audioCtx.state === 'suspended'){ try { audioCtx.resume(); } catch(e){} }
-    return audioCtx;
-  }
-
-  /* ───────────── 메트로놈 ───────────── */
-  var metroPanel = $('#metroPanel'), leds = $all('.led'), bpmNum = $('#bpmNum'), bpmRange = $('#bpmRange'),
-      presets = $all('.preset'), startBtn = $('#startBtn'), startLabel = $('#startLabel'), tapBtn = $('#tapBtn'),
-      mCount = $('#mCount'), audioWarn = $('#audioWarn');
-  var BEATS = 4;
-  var metro = { on:false, start:0, next:0, period:0.6, timer:0, raf:0 };
-
-  function metroTime(){ return audioCtx ? audioCtx.currentTime : (window.performance ? performance.now()/1000 : Date.now()/1000); }
-
-  function scheduleClick(accent, when){
-    if (!audioCtx || !audioBus) return;
-    var t = Math.max(when, audioCtx.currentTime + 0.004);
-    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
-    o.type = 'triangle';
-    o.frequency.setValueAtTime(accent ? 1760 : 1175, t);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(accent ? 0.55 : 0.34, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
-    o.connect(g); g.connect(audioBus);
-    o.start(t); o.stop(t + 0.085);
-  }
-
-  function metroTick(){
-    if (!metro.on || !audioCtx) return;
-    var now = audioCtx.currentTime;
-    var guard = 0;
-    while (metro.start + metro.next * metro.period < now + 0.12 && guard < 8){
-      var t = metro.start + metro.next * metro.period;
-      scheduleClick(metro.next % BEATS === 0, t);
-      metro.next++;
-      guard++;
-    }
-  }
-
-  function ledLoop(){
-    if (!metro.on) return;
-    var now = metroTime();
-    var el = now - metro.start;
-    if (el >= 0){
-      var idx = Math.floor(el / metro.period) % BEATS;
-      var phase = el - Math.floor(el / metro.period) * metro.period;
-      var width = Math.min(0.15, metro.period * 0.5);
-      var lit = phase < width;
-      for (var i=0;i<leds.length;i++){ leds[i].classList.toggle('on', lit && i === idx); }
-    }
-    metro.raf = window.requestAnimationFrame(ledLoop);
-  }
-
-  function setBpm(v, save){
-    v = Math.max(60, Math.min(190, Math.round(v)));
-    state.bpm = v;
-    bpmNum.textContent = String(v);
-    bpmRange.value = String(v);
-    bpmRange.style.setProperty('--fill', (((v - 60) / (190 - 60)) * 100).toFixed(1) + '%');
-    presets.forEach(function(p){ p.setAttribute('aria-pressed', parseInt(p.dataset.bpm,10) === v ? 'true' : 'false'); });
-    if (metro.on) retimeMetro();
-    updatePractice();
-    if (save) lsSet(K.lastBpm, v);
-  }
-
-  function retimeMetro(){
-    var now = metroTime();
-    var oldPeriod = metro.period;
-    var newPeriod = 60 / state.bpm;
-    var beatsDone = Math.max(0, (now - metro.start) / oldPeriod);
-    var nextIdx = Math.max(metro.next, Math.ceil(beatsDone));
-    metro.period = newPeriod;
-    metro.start = now + 0.04 - nextIdx * newPeriod;
-    metro.next = nextIdx;
-  }
-
-  function startMetro(){
-    ensureAudio();
-    metro.on = true;
-    metro.period = 60 / state.bpm;
-    metro.start = metroTime() + 0.08;
-    metro.next = 0;
-    metroPanel.classList.add('running');
-    startBtn.setAttribute('aria-pressed', 'true');
-    startLabel.textContent = '정지';
-    clearInterval(metro.timer);
-    metro.timer = window.setInterval(metroTick, 25);
-    window.cancelAnimationFrame(metro.raf);
-    metro.raf = window.requestAnimationFrame(ledLoop);
-    metroTick();
-  }
-
-  function stopMetro(){
-    metro.on = false;
-    clearInterval(metro.timer); metro.timer = 0;
-    window.cancelAnimationFrame(metro.raf); metro.raf = 0;
-    for (var i=0;i<leds.length;i++) leds[i].classList.remove('on');
-    metroPanel.classList.remove('running');
-    startBtn.setAttribute('aria-pressed', 'false');
-    startLabel.textContent = '시작';
-  }
-
-  function updateCount(){ mCount.textContent = '연습 시작 ' + state.count + '회'; }
-
-  startBtn.addEventListener('click', function(){
-    if (metro.on){ stopMetro(); return; }
-    startMetro();
-    state.count += 1;
-    lsSet(K.count, state.count);
-    lsSet(K.lastBpm, state.bpm);
-    updateCount();
-  });
-
-  bpmRange.addEventListener('input', function(){ setBpm(parseInt(bpmRange.value, 10), false); });
-  bpmRange.addEventListener('change', function(){ setBpm(parseInt(bpmRange.value, 10), true); });
-
-  presets.forEach(function(p){
-    p.addEventListener('click', function(){ setBpm(parseInt(p.dataset.bpm, 10), true); });
-  });
-
-  /* 탭 템포 */
-  var taps = [];
-  tapBtn.addEventListener('click', function(){
-    ensureAudio();
-    var now = (window.performance ? performance.now() : Date.now());
-    if (taps.length && now - taps[taps.length - 1] > 2000) taps = [];
-    taps.push(now);
-    if (taps.length > 6) taps.shift();
-    if (taps.length >= 2){
-      var avg = (taps[taps.length - 1] - taps[0]) / (taps.length - 1);
-      if (avg > 40){
-        var bpm = Math.min(190, Math.max(60, 60000 / avg));
-        setBpm(bpm, true);
-      }
-    }
-  });
-
-  /* ───────────── 미니 피아노 ───────────── */
-  var pianoEl = $('#piano'), pianoScroll = $('#pianoScroll'), labelBtn = $('#labelBtn'), sizeBtn = $('#sizeBtn');
-  var WHITES = [
-    [55,'솔','G',3],[57,'라','A',3],[59,'시','B',3],
-    [60,'도','C',4],[62,'레','D',4],[64,'미','E',4],[65,'파','F',4],
-    [67,'솔','G',4],[69,'라','A',4],[71,'시','B',4],
-    [72,'도','C',5],[74,'레','D',5],[76,'미','E',5],[77,'파','F',5],
-    [79,'솔','G',5]
-  ];
-  /* [midi, 영문, 옥타브, 검은건반 위치 k, 도레미 이름(파#만 표기)] */
-  var BLACKS = [
-    [56,'G#',3,1,''],[58,'A#',3,2,''],
-    [61,'C#',4,4,''],[63,'D#',4,5,''],[66,'F#',4,7,'파♯'],
-    [68,'G#',4,8,''],[70,'A#',4,9,''],
-    [73,'C#',5,11,''],[75,'D#',5,12,''],[78,'F#',5,14,'파♯']
-  ];
-
-  function buildPiano(){
-    var frag = document.createDocumentFragment();
-    WHITES.forEach(function(w){
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'key white'; b.dataset.midi = w[0];
-      b.dataset.ko = w[1]; b.dataset.en = w[2]; b.dataset.oct = w[3];
-      b.setAttribute('aria-label', w[1] + w[3] + ' (' + w[2] + w[3] + ')');
-      b.innerHTML = '<span class="kl"></span><span class="ko">' + w[3] + '</span>';
-      frag.appendChild(b);
-    });
-    BLACKS.forEach(function(bl){
-      var b = document.createElement('button');
-      b.type = 'button'; b.className = 'key black' + (bl[4] ? ' fsharp' : '');
-      b.style.left = 'calc(' + bl[3] + ' * (100% / 15))';
-      b.dataset.midi = bl[0]; b.dataset.sharp = bl[1]; b.dataset.oct = bl[2]; b.dataset.ko = bl[4];
-      var koName = bl[4] || ({'G#':'솔♯','A#':'라♯','C#':'도♯','D#':'레♯'})[bl[1]] || '';
-      b.setAttribute('aria-label', koName + bl[2] + ' (' + bl[1] + bl[2] + ')');
-      b.innerHTML = '<span class="kl"><i></i><i></i></span>';
-      frag.appendChild(b);
-    });
-    pianoEl.appendChild(frag);
-  }
-
-  function updateKeyLabels(){
-    var mode = state.labels;
-    labelBtn.textContent = '이름: ' + LABEL_NAME[mode];
-    labelBtn.setAttribute('aria-label', '건반 이름 표시 바꾸기 (지금 ' + LABEL_NAME[mode] + ')');
-    pianoEl.classList.toggle('labels-none', mode === 'none');
-    $all('.key').forEach(function(k){
-      var kl = k.querySelector('.kl');
-      if (k.classList.contains('white')){
-        kl.textContent = mode === 'doremi' ? k.dataset.ko : (mode === 'cdefg' ? k.dataset.en : '');
-      } else {
-        var its = kl.querySelectorAll('i');
-        if (mode === 'doremi' && k.dataset.ko){
-          its[0].textContent = k.dataset.ko.charAt(0); its[1].textContent = k.dataset.ko.charAt(1);
-        } else if (mode === 'cdefg' && k.dataset.ko){
-          its[0].textContent = k.dataset.sharp.charAt(0); its[1].textContent = '♯';
-        } else {
-          its[0].textContent = ''; its[1].textContent = '';
-        }
-      }
-    });
-  }
-
-  function playPiano(midi, hold){
-    var ctx = ensureAudio(); if (!ctx || !audioBus) return;
-    var t = ctx.currentTime;
-    var f = 440 * Math.pow(2, (midi - 69) / 12);
-    var g = ctx.createGain();
-    var lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.value = Math.min(6500, f * 5 + 900);
-    lp.Q.value = 0.4;
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.5, t + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.16, t + 0.32);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.85);
-    var o1 = ctx.createOscillator(); o1.type = 'triangle'; o1.frequency.value = f;
-    var o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2.001;
-    var g2 = ctx.createGain(); g2.gain.value = 0.28;
-    var o3 = ctx.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 3.004;
-    var g3 = ctx.createGain(); g3.gain.value = 0.08;
-    o1.connect(g); o2.connect(g2); g2.connect(g); o3.connect(g3); g3.connect(g);
-    g.connect(lp); lp.connect(audioBus);
-    [o1, o2, o3].forEach(function(o){ o.start(t); o.stop(t + 2.0); });
-  }
-
-  function keyDown(k){
-    if (!k || k.classList.contains('down')) return;
-    k.classList.add('down');
-    var m = parseInt(k.dataset.midi, 10);
-    pianoEl.dataset.lastNote = String(m);
-    playPiano(m);
-  }
-  function keyUp(k){ if (k) k.classList.remove('down'); }
-
-  pianoEl.addEventListener('pointerdown', function(e){
-    var k = e.target.closest ? e.target.closest('.key') : null;
-    if (!k) return;
-    e.preventDefault();
-    try { k.setPointerCapture(e.pointerId); } catch(err){}
-    keyDown(k);
-  });
-  pianoEl.addEventListener('pointerup', function(e){
-    var k = e.target.closest ? e.target.closest('.key') : null;
-    keyUp(k);
-  });
-  pianoEl.addEventListener('pointercancel', function(e){
-    var k = e.target.closest ? e.target.closest('.key') : null;
-    keyUp(k);
-  });
-  pianoEl.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-
-  labelBtn.addEventListener('click', function(){
-    var idx = LABEL_MODES.indexOf(state.labels);
-    state.labels = LABEL_MODES[(idx + 1) % LABEL_MODES.length];
-    ssSet(SS_LABELS, state.labels);
-    updateKeyLabels();
-  });
-
-  sizeBtn.addEventListener('click', function(){
-    var on = sizeBtn.getAttribute('aria-pressed') !== 'true';
-    sizeBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
-    sizeBtn.textContent = on ? '한눈에' : '건반 크게';
-    pianoScroll.classList.toggle('big', on);
-    if (on){
-      var target = pianoEl.querySelector('[data-midi="60"]');
-      if (target) pianoScroll.scrollLeft = Math.max(0, target.offsetLeft - pianoScroll.clientWidth / 2 + target.offsetWidth / 2);
-    } else {
-      pianoScroll.scrollLeft = 0;
-    }
-  });
-
-  /* ───────────── 악보 크게 보기 뷰어 ───────────── */
-  var viewer = $('#viewer'), vStage = $('#vStage'), vCanvas = $('#vCanvas'), vImg = $('#vImg'),
-      vTitle = $('#vTitle'), vPos = $('#vPos'), vPrev = $('#vPrev'), vNext = $('#vNext'),
-      vRotate = $('#vRotate'), vZoomIn = $('#vZoomIn'), vZoomOut = $('#vZoomOut'), vZoom = $('#vZoom'), vClose = $('#vClose');
-  var vList = [], vIdx = 0, vZoomVal = 1, vRot = false, lastFocusEl = null;
-
-  function openViewerByStrip(img, cap){
-    var list = currentStripList();
-    var idx = 0;
-    for (var i=0;i<list.length;i++){ if (list[i].img === img && list[i].cap === cap){ idx = i; break; } }
-    openViewer(list, idx);
-  }
-
-  function openViewer(list, idx){
-    vList = list; vIdx = idx;
-    lastFocusEl = document.activeElement;
-    viewer.hidden = false;
-    document.documentElement.classList.add('lock');
-    setZoomValue(1); vRot = false; vRotate.setAttribute('aria-pressed', 'false');
-    loadViewerImage();
-    try { vClose.focus({ preventScroll:true }); } catch(e){}
-  }
-
-  function closeViewer(){
-    if (viewer.hidden) return;
-    viewer.hidden = true;
-    document.documentElement.classList.remove('lock');
-    vCanvas.classList.remove('rot');
-    if (lastFocusEl && lastFocusEl.focus){ try { lastFocusEl.focus({ preventScroll:true }); } catch(e){} }
-  }
-
-  function loadViewerImage(){
-    var it = vList[vIdx]; if (!it) return;
-    vTitle.textContent = it.cap;
-    vPos.textContent = (vIdx + 1) + ' / ' + vList.length;
-    vPrev.disabled = (vIdx === 0);
-    vNext.disabled = (vIdx === vList.length - 1);
-    vImg.src = it.img;
-    vImg.alt = 'Can’t Let Go 악보 ' + it.cap + ' 크게 보기';
-    vZoomVal = 1;
-    applyZoom(true);
-  }
-
-  function setZoomValue(z){ vZoomVal = Math.max(1, Math.min(4, Math.round(z * 10) / 10)); }
-
-  function applyZoom(resetScroll){
-    var z = vZoomVal;
-    vZoom.textContent = z.toFixed(1) + '×';
-    if (!vRot){
-      vCanvas.classList.remove('rot');
-      vCanvas.style.width = (z <= 1 ? '100%' : (z * 100) + '%');
-      vCanvas.style.height = 'auto';
-      vImg.style.position = 'static';
-      vImg.style.left = ''; vImg.style.top = '';
-      vImg.style.width = '100%'; vImg.style.height = 'auto';
-      vImg.style.transform = 'none';
-    } else {
-      vCanvas.classList.add('rot');
-      var availH = Math.max(180, vStage.clientHeight - 20);
-      var nw = vImg.naturalWidth || 1200, nh = vImg.naturalHeight || 300;
-      var L = availH * z;
-      var Wc = L * (nh / nw);
-      vCanvas.style.width = Math.round(Wc) + 'px';
-      vCanvas.style.height = Math.round(L) + 'px';
-      vImg.style.position = 'absolute';
-      vImg.style.left = '50%'; vImg.style.top = '50%';
-      vImg.style.width = Math.round(L) + 'px'; vImg.style.height = 'auto';
-      vImg.style.transform = 'translate(-50%, -50%) rotate(90deg)';
-    }
-    if (resetScroll){ vStage.scrollTop = 0; vStage.scrollLeft = 0; }
-  }
-
-  function zoomTo(nz){
-    nz = Math.max(1, Math.min(4, Math.round(nz * 10) / 10));
-    if (nz === vZoomVal) return;
-    var sx = (vStage.scrollLeft + vStage.clientWidth / 2) / Math.max(1, vStage.scrollWidth);
-    var sy = (vStage.scrollTop + vStage.clientHeight / 2) / Math.max(1, vStage.scrollHeight);
-    vZoomVal = nz;
-    applyZoom(false);
-    window.requestAnimationFrame(function(){
-      vStage.scrollLeft = Math.max(0, sx * vStage.scrollWidth - vStage.clientWidth / 2);
-      vStage.scrollTop = Math.max(0, sy * vStage.scrollHeight - vStage.clientHeight / 2);
-    });
-  }
-
-  vZoomIn.addEventListener('click', function(){ zoomTo(vZoomVal + 0.5); });
-  vZoomOut.addEventListener('click', function(){ zoomTo(vZoomVal - 0.5); });
-  vRotate.addEventListener('click', function(){
-    vRot = !vRot;
-    vRotate.setAttribute('aria-pressed', vRot ? 'true' : 'false');
-    applyZoom(true);
-  });
-  vPrev.addEventListener('click', function(){ if (vIdx > 0){ vIdx--; loadViewerImage(); } });
-  vNext.addEventListener('click', function(){ if (vIdx < vList.length - 1){ vIdx++; loadViewerImage(); } });
-  vClose.addEventListener('click', closeViewer);
-  vImg.addEventListener('load', function(){ if (!viewer.hidden && vRot) applyZoom(false); });
-  vStage.addEventListener('click', function(e){ if (e.target === vStage) closeViewer(); });
-  vStage.addEventListener('dblclick', function(e){ if (e.target.closest && e.target.closest('button')) return; zoomTo(vZoomVal > 1 ? 1 : 2); });
-  vStage.addEventListener('contextmenu', function(e){ e.preventDefault(); });
-
-  /* 핀치 줌 (두 손가락) */
-  var pts = {}, pinch = null;
-  function ptCount(){ return Object.keys(pts).length; }
-  vStage.addEventListener('pointerdown', function(e){
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    pts[e.pointerId] = { x:e.clientX, y:e.clientY };
-    if (ptCount() === 2){
-      var ids = Object.keys(pts);
-      var a = pts[ids[0]], b = pts[ids[1]];
-      pinch = { d: Math.sqrt(Math.pow(a.x-b.x,2) + Math.pow(a.y-b.y,2)) || 1, z: vZoomVal };
-    }
-  });
-  vStage.addEventListener('pointermove', function(e){
-    if (!pts[e.pointerId]) return;
-    pts[e.pointerId] = { x:e.clientX, y:e.clientY };
-    if (ptCount() === 2 && pinch){
-      var ids = Object.keys(pts);
-      var a = pts[ids[0]], b = pts[ids[1]];
-      var d = Math.sqrt(Math.pow(a.x-b.x,2) + Math.pow(a.y-b.y,2));
-      var nz = Math.max(1, Math.min(4, Math.round(pinch.z * d / pinch.d * 10) / 10));
-      if (nz !== vZoomVal) zoomTo(nz);
-    }
-  });
-  function endPointer(e){
-    if (pts[e.pointerId]) delete pts[e.pointerId];
-    if (ptCount() < 2) pinch = null;
-  }
-  vStage.addEventListener('pointerup', endPointer);
-  vStage.addEventListener('pointercancel', endPointer);
-  vStage.addEventListener('pointerleave', function(e){ if (e.pointerType === 'mouse') endPointer(e); });
-
-  document.addEventListener('keydown', function(e){
-    if (viewer.hidden) return;
-    if (e.key === 'Escape' || e.key === 'Esc'){ closeViewer(); }
-    else if (e.key === 'ArrowRight' && vIdx < vList.length - 1){ vIdx++; loadViewerImage(); }
-    else if (e.key === 'ArrowLeft' && vIdx > 0){ vIdx--; loadViewerImage(); }
-    else if (e.key === '+' || e.key === '='){ zoomTo(vZoomVal + 0.5); }
-    else if (e.key === '-'){ zoomTo(vZoomVal - 0.5); }
-  });
-
-  window.addEventListener('resize', function(){
-    setWideAttr();
-    if (!viewer.hidden) applyZoom(false);
-  });
-
-  function setWideAttr(){
-    if (window.innerWidth >= 760) document.documentElement.setAttribute('data-wide','');
-    else document.documentElement.removeAttribute('data-wide');
-  }
-
-  /* ───────────── 서비스 워커 (오프라인) ───────────── */
-  function registerSW(){
-    if (!('serviceWorker' in navigator)) return;
-    var proto = location.protocol;
-    if (!(proto === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
-    window.addEventListener('load', function(){
-      navigator.serviceWorker.register('sw.js').catch(function(){});
-    });
-  }
-
-  /* ───────────── 시작 ───────────── */
-  function init(){
-    /* 저장된 값 읽기만 한다 (로드 시 localStorage에 쓰지 않음) */
-    var savedSec = ssGet(SS_SEC);
-    if (savedSec === 'all' || SECTIONS.some(function(s){ return s.id === savedSec; })) state.sec = savedSec; else state.sec = 'sec1';
-    var savedLabels = ssGet(SS_LABELS);
-    if (LABEL_MODES.indexOf(savedLabels) >= 0) state.labels = savedLabels;
-
-    var lb = parseInt(lsGet(K.lastBpm), 10);
-    state.bpm = (lb >= 60 && lb <= 190) ? lb : 100;
-    var cnt = parseInt(lsGet(K.count), 10);
-    state.count = (cnt > 0) ? cnt : 0;
-    for (var i=1;i<=5;i++){
-      state.done[i] = (lsGet(K.done(i)) === '1');
-      var b = parseInt(lsGet(K.best(i)), 10);
-      state.best[i] = (b >= 60 && b <= 190) ? b : 0;
-    }
-
-    if (!AC){
-      audioWarn.hidden = false;
-      startBtn.disabled = true;
-      startBtn.style.opacity = '0.55';
-      tapBtn.disabled = true;
-      tapBtn.style.opacity = '0.55';
-    }
-
-    setWideAttr();
-    buildPiano();
-    updateKeyLabels();
-    renderChips();
-    renderSheet();
-    renderTip();
-    updateCount();
-    setBpm(state.bpm, false);
-    updatePractice();
-    registerSW();
-  }
-
-  init();
+/* test / debug hook (read-only) */
+window.__CLG = {
+  state: function(){
+    return { mode: mode, idx: idx, total: STEPS.length, mic: !!analyser, target: STEPS[idx] ? STEPS[idx].t : null,
+             label: STEPS[idx] ? ko(STEPS[idx].t) : null, heard: heardEl.textContent,
+             context: actx ? actx.state : 'none', noteHidden: micNote.hidden, noteText: micNote.textContent,
+             voices: voiceCount };
+  },
+  steps: STEPS,
+  yin: yin,
+  matches: matchesTarget,
+  play: function(i){ playStep(STEPS[i]); }
+};
 })();
 </script>
 </body>

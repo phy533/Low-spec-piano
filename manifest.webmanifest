@@ -1,7 +1,7 @@
 {
   "name": "Can't Let Go 연습장",
   "short_name": "Can't Let Go",
-  "description": "Geometry Dash – Can't Let Go (DJVI) 피아노 연습 웹앱: 구간별 원본 악보, 메트로놈, 미니 피아노 건반, 연습 기록.",
+  "description": "Geometry Dash – Can't Let Go (DJVI) 계이름 피아노 악보. 연주 시작을 누르고 피아노를 치면 마이크가 듣고 맞을 때 다음 음으로 넘어가요.",
   "lang": "ko",
   "dir": "ltr",
   "start_url": "./",
